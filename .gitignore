@@ -5,3 +5,11 @@ __pycache__/
 benchmark_env/
 tools/ocr_benchmark/outputs/
 review/
+
+# Terraform
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/*.tfplan
+infra/web.zip
+infra/tfplan
