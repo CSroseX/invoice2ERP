@@ -1,0 +1,296 @@
+// Where the "Contact me" buttons go. Swap for a mailto: link or a booking page if you prefer.
+const CONTACT_HREF = "/contact.html";
+
+document.querySelectorAll("[data-contact]").forEach((a) => {
+  a.href = CONTACT_HREF;
+});
+
+// ---- tiny DOM helper (builds elements with textContent, never innerHTML) ----
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) el.append(kid instanceof Node ? kid : document.createTextNode(kid ?? ""));
+  return el;
+}
+
+const STATUS = {
+  balanced: { label: "Balanced", note: "The recomputed total matches the printed total." },
+  mismatch: { label: "Needs a look", note: "The recomputed total does not match the printed total." },
+  no_total: { label: "No printed total", note: "The document shows no gross total to check against." },
+};
+
+let invoices = [];
+let filter = "all";
+let current = null;
+
+const listEl = document.getElementById("list");
+const detailEl = document.getElementById("detail");
+const chipsEl = document.getElementById("chips");
+const statsEl = document.getElementById("stats");
+
+async function api(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.json();
+}
+
+function money(v, cur) {
+  return v === "" || v == null ? "—" : `${v}${cur ? " " + cur : ""}`;
+}
+
+function renderStats() {
+  const n = (s) => invoices.filter((i) => i.status === s).length;
+  statsEl.replaceChildren(
+    h("span", { class: "pill" }, h("b", {}, String(invoices.length)), "invoices"),
+    h("span", { class: "pill" }, h("b", {}, String(n("balanced"))), "balanced"),
+    h("span", { class: "pill" }, h("b", {}, String(n("mismatch") + n("no_total"))), "flagged for a person")
+  );
+}
+
+function renderChips() {
+  const opts = [["all", "All"], ["balanced", "Balanced"], ["flagged", "Flagged"]];
+  chipsEl.replaceChildren(
+    ...opts.map(([key, label]) =>
+      h("button", { class: "chip", type: "button", "aria-pressed": String(filter === key),
+        onclick: () => { filter = key; renderChips(); renderList(); } }, label)
+    )
+  );
+}
+
+function renderList() {
+  const shown = invoices.filter((i) =>
+    filter === "all" ? true : filter === "balanced" ? i.status === "balanced" : i.status !== "balanced");
+  if (!shown.length) { listEl.replaceChildren(h("li", { class: "empty" }, "Nothing here.")); return; }
+  listEl.replaceChildren(
+    ...shown.map((i, n) =>
+      h("li", { style: `--i:${Math.min(n, 14)}` },
+        h("button", { class: "row", type: "button", "aria-current": String(current === i.id), onclick: () => openInvoice(i.id) },
+          h("span", { class: "dot " + i.status, title: STATUS[i.status]?.label }),
+          h("span", {},
+            h("span", { class: "t" }, i.supplier_name || "Unknown supplier"),
+            h("span", { class: "s" }, `${i.file} · ${i.invoice_number || "no number"}`)),
+          h("span", { class: "g" }, money(i.gross_total, i.currency)))
+      )
+    )
+  );
+}
+
+// A field is flagged when the document gave nothing for it.
+function field(label, value, { flagged = false } = {}) {
+  // `flagged` means "this field is expected"; it only shows as flagged while empty.
+  const startsEmpty = flagged && String(value ?? "").trim() === "";
+  const note = h("em", {}, "not found on the page");
+  note.hidden = !startsEmpty;
+  const input = h("input", { value: value ?? "", "aria-label": label });
+  const wrap = h("label", { class: "fld" + (startsEmpty ? " flagged" : "") }, h("span", {}, label, note), input);
+  input.addEventListener("input", () => {
+    const empty = flagged && input.value.trim() === "";
+    wrap.classList.toggle("flagged", empty);
+    note.hidden = !empty;
+  });
+  return wrap;
+}
+
+async function openInvoice(id) {
+  current = id;
+  renderList();
+  detailEl.replaceChildren(h("p", { class: "empty" }, "Loading…"));
+  let d;
+  try { d = await api("/api/invoices/" + encodeURIComponent(id)); }
+  catch { detailEl.replaceChildren(h("p", { class: "empty" }, "Could not load this invoice.")); return; }
+  if (current !== id) return;
+
+  const p = d.payable;
+  const cur = p.currency || "";
+  const st = STATUS[d.status] || STATUS.mismatch;
+  const lines = p.line_items || [];
+  const lineTax = lines.some((l) => parseFloat(l.tax_amount) > 0);
+  const empty = (v) => v == null || String(v).trim() === "";
+
+  const detail = {
+    balanced: `Recomputed total ${d.booked_gross} ${cur} matches the printed ${p.gross_total}.`,
+    mismatch: `Recomputed total ${d.booked_gross || "?"} ${cur} vs printed ${p.gross_total || "none"}. A person should check this one.`,
+    no_total: `Recomputed total ${d.booked_gross} ${cur}. No printed total to compare.`,
+  }[d.status] || st.note;
+
+  const banner = h("div", { class: "banner " + d.status + "-b" }, h("span", { class: "dot " + d.status }), h("span", {}, h("b", {}, st.label + ". "), detail));
+
+  const pdf = h("div", { class: "pdf" },
+    h("iframe", { src: `/documents/${encodeURIComponent(d.file)}.pdf#toolbar=0&navpanes=0`, title: `Invoice ${d.file}` }));
+
+  const form = h("div", { class: "form" },
+    h("h4", {}, "Supplier"),
+    field("Name", p.supplier?.name, { flagged: true }),
+    h("div", { class: "cols" }, field("VAT ID", p.supplier?.vat_id), field("Supplier ID", p.supplier?.supplier_id, { flagged: true })),
+    h("h4", {}, "Invoice"),
+    h("div", { class: "cols" }, field("Number", p.invoice_number, { flagged: true }), field("PO number", p.po_number)),
+    h("div", { class: "cols" }, field("Invoice date", p.invoice_date, { flagged: true }), field("Due date", p.due_date)),
+    h("h4", {}, "Amounts"),
+    h("div", { class: "cols" }, field("Currency", p.currency, { flagged: true }), field("Subtotal", p.subtotal, { flagged: true })),
+    h("div", { class: "cols" }, field("Total tax", p.total_tax_amount, { flagged: !lineTax && empty(p.total_tax_amount) }), field("Gross total", p.gross_total, { flagged: true })),
+    h("h4", {}, `Line items (${lines.length})`),
+    lines.length
+      ? h("table", { class: "lines" },
+          h("thead", {}, h("tr", {}, h("th", {}, "Description"), h("th", {}, "Qty"), h("th", {}, "Price"), h("th", {}, "Total"))),
+          h("tbody", {}, ...lines.map((l) => h("tr", {},
+            h("td", {}, h("input", { value: l.description ?? "", "aria-label": "Description" })),
+            h("td", {}, h("input", { value: l.quantity ?? "", "aria-label": "Quantity" })),
+            h("td", {}, h("input", { value: l.unit_price ?? "", "aria-label": "Unit price" })),
+            h("td", {}, h("input", { value: l.total ?? "", "aria-label": "Line total" }))))))
+      : h("p", { class: "empty", style: "padding:0" }, "No line items were found on the document.")
+  );
+
+  detailEl.replaceChildren(banner, h("div", { class: "split" }, pdf, form));
+}
+
+(async function init() {
+  if (!listEl) return;
+  try {
+    invoices = (await api("/api/invoices")).invoices;
+    renderStats(); renderChips(); renderList();
+    if (invoices.length) openInvoice((invoices.find((i) => i.status === "mismatch") || invoices[0]).id);
+  } catch {
+    listEl.replaceChildren(h("li", { class: "empty" }, "The invoices could not be loaded right now."));
+  }
+})();
+
+
+// ======================= motion =======================
+document.documentElement.classList.replace("no-js", "js");
+
+// Scroll reveal with a small stagger inside each parent.
+const revealSel = "h2, .sub, .prose, .stat, .steps li, .note, .linkcard, details, .closer p, .closer .btn, .diagram-title, .stats, .explorer";
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    if (e.target.classList.contains("stat")) countUp(e.target.querySelector("b"));
+    io.unobserve(e.target);
+  });
+}, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+document.querySelectorAll(revealSel).forEach((el) => {
+  const sibs = [...el.parentElement.children].filter((c) => c.matches(revealSel));
+  el.style.setProperty("--d", Math.max(0, sibs.indexOf(el)) * 90 + "ms");
+  el.classList.add("reveal");
+  io.observe(el);
+});
+
+function countUp(el) {
+  if (!el || el.dataset.done) return;
+  el.dataset.done = "1";
+  const end = parseInt(el.textContent, 10);
+  if (!end) return;
+  const t0 = performance.now(), dur = 1100;
+  (function tick(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+const nav = document.querySelector(".nav");
+addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+// ======================= flow diagram =======================
+(function diagram() {
+  const stage = document.getElementById("stage");
+  const scroller = document.getElementById("diagram-scroll");
+  if (!stage) return;
+  const W = 1200, H = 765;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = (tag, attrs = {}, ...kids) => {
+    const el = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    kids.flat().forEach((k) => el.append(k));
+    return el;
+  };
+  const text = (cls, x, y, str, extra = {}) => { const t = svg("text", { class: cls, x, y, ...extra }); t.textContent = str; return t; };
+
+  const lanes = [
+    { y: 16, h: 254, t: "① Read · every document" },
+    { y: 290, h: 250, t: "② Check · before anything is trusted" },
+    { y: 555, h: 190, t: "③ Hand over" },
+  ];
+  // kind: box | pill | diamond. Diamonds are drawn in SVG, labelled in HTML.
+  const nodes = [
+    { x: 40, y: 55, w: 150, h: 100, kind: "pill", t: "Supplier invoice", p: "Digital or scanned, one or many invoices per file" },
+    { x: 230, y: 55, w: 200, h: 100, t: "Read the page", p: "Text from digital PDFs, OCR for scanned pages", chips: ["PyMuPDF", "EasyOCR"] },
+    { x: 470, y: 55, w: 190, h: 100, t: "Split the file", p: "Multi-invoice PDFs become separate documents" },
+    { cx: 770, cy: 105, hw: 75, hh: 55, kind: "diamond", t: "An invoice?" },
+    { x: 690, y: 188, w: 160, h: 74, tone: "bad", t: "Set aside", p: "Quotes, delivery notes, reminders" },
+    { x: 910, y: 55, w: 250, h: 100, t: "Extract the fields", p: "A language model reads the text. If one provider is down, the next takes over.", chips: ["4 providers", "fallback"] },
+    { cx: 1035, cy: 405, hw: 80, hh: 58, kind: "diamond", t: "On the page?", p: "every value" },
+    { x: 965, y: 495, w: 140, h: 42, tone: "warn", t: "Left blank", compact: true },
+    { x: 720, y: 355, w: 210, h: 100, t: "Reconcile lines", p: "Fixes a rounded unit price only when the printed totals back it up" },
+    { x: 460, y: 355, w: 210, h: 100, t: "Match your records", p: "Suppliers and tax codes at 85%+ similarity, otherwise left unresolved" },
+    { cx: 320, cy: 405, hw: 90, hh: 62, kind: "diamond", t: "Balances?", p: "total recomputed like an ERP" },
+    { x: 40, y: 370, w: 150, h: 70, tone: "ok", t: "Balanced", compact: true },
+    { x: 210, y: 618, w: 220, h: 100, tone: "warn", t: "A person confirms", p: "Flagged fields sit next to the page. Approve or correct." },
+    { x: 500, y: 618, w: 230, h: 100, t: "Map to your ERP", p: "The same record, shaped for the system that imports it", chips: ["SAP", "NetSuite", "Dynamics 365"] },
+    { x: 790, y: 618, w: 170, h: 100, kind: "pill", tone: "ok", t: "Your ERP", p: "Ready to book" },
+  ];
+  const edges = [
+    ["M190 105 H230"], ["M430 105 H470"], ["M660 105 H695"],
+    ["M845 105 H910", "yes", 877, 93],
+    ["M770 160 V190", "no", 786, 180, "bad"],
+    ["M1035 155 V347", "extracted values", 1047, 262],
+    ["M955 405 H930", "yes", 942, 392],
+    ["M1035 463 V495", "no", 1049, 483, "warn"],
+    ["M720 405 H670"], ["M460 405 H410"],
+    ["M230 405 H190", "yes", 210, 392, "ok"],
+    ["M320 467 V618", "no, or no total printed", 332, 545, "warn"],
+    ["M115 440 V572 H615 V618", "", 0, 0, "ok"],
+    ["M430 668 H500", "confirmed", 465, 655],
+    ["M730 668 H790"],
+  ];
+
+  const under = svg("svg", { viewBox: `0 0 ${W} ${H}` });
+  under.append(svg("defs", {}, svg("marker", { id: "ah", markerWidth: 9, markerHeight: 9, refX: 7.5, refY: 4.5, orient: "auto" }, svg("path", { d: "M0 0 L9 4.5 L0 9 z", fill: "#8a7e70" }))));
+  lanes.forEach((l) => {
+    under.append(svg("rect", { class: "lane", x: 16, y: l.y, width: W - 32, height: l.h, rx: 18 }));
+    under.append(text("lane-t", 40, l.y + 28 + (l.t.startsWith("③") ? 8 : 0), l.t));
+  });
+  nodes.filter((n) => n.kind === "diamond").forEach((n) =>
+    under.append(svg("polygon", { class: "dia", points: `${n.cx - n.hw},${n.cy} ${n.cx},${n.cy - n.hh} ${n.cx + n.hw},${n.cy} ${n.cx},${n.cy + n.hh}` })));
+  edges.forEach(([d, label, lx, ly, tone]) => {
+    under.append(svg("path", { class: "edge" + (tone ? " " + tone : ""), d, "marker-end": "url(#ah)" }));
+    if (label) under.append(text("elabel", lx, ly, label, label === "confirmed" ? { "text-anchor": "middle" } : {}));
+  });
+  stage.append(under);
+
+  nodes.forEach((n, i) => {
+    const d = n.kind === "diamond"
+      ? { l: n.cx - n.hw * 0.62, t: n.cy - n.hh * 0.62, w: n.hw * 1.24, h: n.hh * 1.24 }
+      : { l: n.x, t: n.y, w: n.w, h: n.h };
+    const el = document.createElement("div");
+    el.className = "dnode" + (n.kind ? " " + n.kind : "") + (n.tone ? " " + n.tone : "");
+    el.style.cssText = `left:${d.l}px;top:${d.t}px;width:${d.w}px;height:${d.h}px;--d:${i * 70}ms`;
+    el.append(h("h4", {}, n.t));
+    if (n.p) el.append(h("p", {}, n.p));
+    if (n.chips) el.append(h("div", { class: "chips" }, n.chips.map((c) => h("span", {}, c))));
+    stage.append(el);
+  });
+
+  // Reveal when scrolled into view, and scale the stage to the container.
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { stage.classList.add("in"); o.disconnect(); } }, { threshold: 0.12 }).observe(scroller);
+  function fit() {
+    const s = Math.min(1, Math.max(0.62, (scroller.clientWidth - 2) / W));
+    stage.style.transform = `scale(${s})`;
+    stage.style.marginBottom = `${-(H * (1 - s))}px`;
+    stage.style.width = W + "px";
+    scroller.style.overflowX = W * s <= scroller.clientWidth + 2 ? "hidden" : "auto";
+  }
+  fit(); addEventListener("resize", fit);
+
+  // Lets people stop the moving arrows.
+  const pause = document.getElementById("pause-motion");
+  if (pause) pause.addEventListener("click", () => {
+    const paused = stage.classList.toggle("paused");
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.textContent = paused ? "Play animation" : "Pause animation";
+  });
+})();

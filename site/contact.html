@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · invoice2ERP</title>
+<meta name="description" content="Tell me which ERP you use and how many invoices you handle each month.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2312100e'/%3E%3Cpath d='M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' stroke='%23e08a62' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M11.5 15.5h8M11.5 19.5h4.5' stroke='%23efe9df' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M13 25l2.6 2.6 5-5.6' stroke='%23e08a62' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="invoice2ERP home"><svg class="logo" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="#e08a62" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.5 3v5.5a2 2 0 0 0 2 2H26" stroke="#e08a62" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.5 15.5h8M11.5 19.5h4.5" stroke="#efe9df" stroke-width="1.9" stroke-linecap="round"/><path d="M13 25l2.6 2.6 5-5.6" stroke="#e08a62" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">invoice<i>2</i>ERP</span></a>
+    <nav aria-label="Primary">
+      <a href="/#how">How it works</a>
+      <a href="/#try">Try it on real invoices</a>
+      <a href="/#about">About me</a>
+      <a class="btn btn-small" href="/contact.html" aria-current="page">Contact me</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap contact">
+  <div class="contact-copy">
+    <p class="eyebrow fade-in" style="--fd:.05s">Contact</p>
+    <h1 class="fade-in" style="--fd:.2s">Let's talk about your <em>invoices.</em></h1>
+    <p class="lede fade-in" style="--fd:.6s">Tell me which ERP you use and roughly how many invoices you handle each month. I'll come back with what it would involve for your setup.</p>
+    <ul class="expect fade-in" style="--fd:.9s">
+      <li>No forms to fill in beyond this one.</li>
+      <li>A real reply from me, not an automated sequence.</li>
+      <li>You can also reach me on <a href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener">LinkedIn</a>.</li>
+    </ul>
+  </div>
+
+  <div class="form-card fade-in" style="--fd:.5s">
+    <form id="contact-form" novalidate>
+      <div class="cols2">
+        <label class="fld"><span>Your name <b class="req" title="Required">*</b></span><input name="name" autocomplete="name" required></label>
+        <label class="fld"><span>Work email <b class="req" title="Required">*</b></span><input name="email" type="email" autocomplete="email" required></label>
+      </div>
+      <div class="cols2">
+        <label class="fld"><span>Your ERP <small class="opt">(optional)</small></span>
+          <select name="erp"><option value="">Choose one</option><option>SAP</option><option>NetSuite</option><option>Microsoft Dynamics 365</option><option>Another system</option><option>No ERP yet</option></select></label>
+        <label class="fld"><span>Invoices per month <small class="opt">(optional)</small></span>
+          <select name="volume"><option value="">Choose one</option><option>Under 100</option><option>100 to 1,000</option><option>1,000 to 10,000</option><option>More than 10,000</option><option>Not sure</option></select></label>
+      </div>
+      <label class="fld"><span>What would you like to automate? <b class="req" title="Required">*</b></span><textarea name="message" rows="5" required></textarea></label>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <button class="btn btn-primary" type="submit" id="send">Send message</button>
+      <p class="form-status" id="status" role="status" aria-live="polite"></p>
+      <p class="form-note">Your message is delivered to me through Formspree and used only to reply to you.</p>
+    </form>
+  </div>
+</main>
+
+<footer class="foot wrap"><span>invoice2ERP · © 2026</span><span><a href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/CSroseX/" target="_blank" rel="noopener">GitHub</a></span></footer>
+
+<script src="/contact.js" defer></script>
+</body>
+</html>
