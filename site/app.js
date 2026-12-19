@@ -122,7 +122,7 @@ async function openInvoice(id) {
   const pdf = h("div", { class: "pdf" },
     h("iframe", { src: `/documents/${encodeURIComponent(d.file)}.pdf#toolbar=0&navpanes=0`, title: `Invoice ${d.file}` }));
 
-  const form = h("div", { class: "form" },
+  const record = h("div", { class: "tab-body" },
     h("h4", {}, "Supplier"),
     field("Name", p.supplier?.name, { flagged: true }),
     h("div", { class: "cols" }, field("VAT ID", p.supplier?.vat_id), field("Supplier ID", p.supplier?.supplier_id, { flagged: true })),
@@ -144,7 +144,72 @@ async function openInvoice(id) {
       : h("p", { class: "empty", style: "padding:0" }, "No line items were found on the document.")
   );
 
+  const exp = exportPanel(id);
+  exp.hidden = true;
+  const tabs = h("div", { class: "chips tabs", role: "group", "aria-label": "View" });
+  const showTab = (which) => {
+    record.hidden = which !== "record";
+    exp.hidden = which !== "export";
+    tabs.replaceChildren(
+      ...[["record", "Extracted record"], ["export", "Export to ERP"]].map(([k, label]) =>
+        h("button", { class: "chip", type: "button", "aria-pressed": String(which === k), onclick: () => showTab(k) }, label)));
+  };
+  showTab("record");
+  const form = h("div", { class: "form" }, tabs, record, exp);
+
   detailEl.replaceChildren(banner, h("div", { class: "split" }, pdf, form));
+}
+
+// ---- ERP export: the same record in each ERP's import format ----
+const ERP_FORMATS = [["sap", "SAP S/4HANA"], ["netsuite", "NetSuite"], ["dynamics", "Dynamics 365 Business Central"]];
+
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportPanel(id) {
+  let active = null;
+  const chips = h("div", { class: "chips export-chips", role: "group", "aria-label": "ERP format" });
+  const meta = h("p", { class: "export-meta" });
+  const setup = h("p", { class: "export-setup" });
+  const actions = h("div", { class: "export-actions" });
+  const out = h("pre", { class: "export-json", tabindex: "0", "aria-label": "Export file" });
+  out.hidden = true;
+
+  const renderChips = () => chips.replaceChildren(
+    ...ERP_FORMATS.map(([k, label]) =>
+      h("button", { class: "chip erp-chip", type: "button", "aria-pressed": String(active === k), onclick: () => show(k) },
+        h("img", { src: `img/${k}.svg`, alt: "", width: "16", height: "16" }), label)));
+
+  async function show(erp) {
+    active = erp; renderChips();
+    meta.textContent = "Building…"; setup.textContent = ""; actions.replaceChildren(); out.hidden = true;
+    let d;
+    try { d = await api(`/api/invoices/${encodeURIComponent(id)}/export/${erp}`); }
+    catch { meta.textContent = "This export could not be built right now."; return; }
+    if (active !== erp || current !== id) return;
+    const text = JSON.stringify(d.payload, null, 2);
+    const label = ERP_FORMATS.find(([k]) => k === erp)[1];
+    meta.textContent = `${label} · ${d.record_type} · adds up to ${d.booked_gross}`;
+    setup.textContent = d.needs_mapping.length
+      ? "Left empty until setup, because only your ERP knows them: " + d.needs_mapping.join(", ") + "."
+      : "";
+    const copy = h("button", { class: "btn btn-small", type: "button" }, "Copy");
+    copy.addEventListener("click", () => navigator.clipboard.writeText(text).then(() => { copy.textContent = "Copied"; }));
+    actions.replaceChildren(copy,
+      h("button", { class: "btn btn-small", type: "button", onclick: () => download(`${id}-${erp}.json`, text) }, "Download"));
+    out.textContent = text;
+    out.hidden = false;
+  }
+
+  renderChips();
+  return h("div", { class: "tab-body" },
+    h("h4", {}, "Export to your ERP"),
+    h("p", { class: "export-sub" }, "One extracted record, written in the format each ERP imports. It uses the record as extracted; edits in the other tab aren't included yet."),
+    chips, meta, setup, actions, out);
 }
 
 (async function init() {
@@ -168,6 +233,9 @@ const io = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
     if (!e.isIntersecting) return;
     e.target.classList.add("in");
+    // Once revealed, drop the reveal classes so the element's own hover transitions apply.
+    const wait = parseFloat(e.target.style.getPropertyValue("--d")) || 0;
+    setTimeout(() => e.target.classList.remove("reveal", "in"), wait + 900);
     if (e.target.classList.contains("stat")) countUp(e.target.querySelector("b"));
     io.unobserve(e.target);
   });
@@ -294,3 +362,23 @@ addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), 
     pause.textContent = paused ? "Play animation" : "Pause animation";
   });
 })();
+
+// ---- FAQ: animate open and close ----
+document.querySelectorAll("details").forEach((d) => {
+  const summary = d.querySelector("summary");
+  let anim = null;
+  d.classList.toggle("is-open", d.open);
+  summary.addEventListener("click", (e) => {
+    e.preventDefault();
+    const start = d.offsetHeight;
+    const opening = !d.classList.contains("is-open");
+    if (anim) anim.cancel();
+    d.classList.toggle("is-open", opening);
+    d.open = false; const closedH = d.offsetHeight;
+    d.open = true; const openH = d.offsetHeight;
+    d.style.overflow = "hidden";
+    anim = d.animate({ height: [`${start}px`, `${opening ? openH : closedH}px`] },
+      { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
+    anim.onfinish = () => { d.open = opening; d.style.overflow = ""; anim = null; };
+  });
+});

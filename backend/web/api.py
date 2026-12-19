@@ -3,6 +3,8 @@ import os
 
 import boto3
 
+from erp_export import ERPS, export
+
 TABLE = boto3.resource("dynamodb").Table(os.environ["INVOICE_TABLE"])
 SUMMARY_FIELDS = [
     "id", "file", "invoice_number", "supplier_name", "invoice_date",
@@ -38,4 +40,11 @@ def handle(path):
             return _json(404, {"error": "invoice not found"})
         item["payable"] = json.loads(item["payable"])
         return _json(200, item)
+    if len(parts) == 4 and parts[0] == "invoices" and parts[2] == "export":
+        if parts[3] not in ERPS:
+            return _json(404, {"error": "unknown erp", "supported": list(ERPS)})
+        item = TABLE.get_item(Key={"id": parts[1]}).get("Item")
+        if not item:
+            return _json(404, {"error": "invoice not found"})
+        return _json(200, export(json.loads(item["payable"]), parts[3]))
     return _json(404, {"error": "unknown route"})

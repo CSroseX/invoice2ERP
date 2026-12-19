@@ -19,6 +19,8 @@ pip install -r requirements-benchmark.txt # extra OCR engines for tools/ocr_benc
 **Run the test suite:**
 ```bash
 python -m pytest tests -v
+python -m pytest tests/test_reconciler.py -v            # one file
+python -m pytest tests/test_review.py -k decision -v    # tests matching a name
 ```
 Unit tests run offline. CI (`.github/workflows/tests.yml`) runs them on Python 3.12 for every pull request and push to `main`, installing only `requirements.txt` + `pytest`. The live golden-file test (`tests/test_accuracy.py::test_golden_file_extraction`) is skipped unless an LLM provider key is configured, and also needs the OCR dependencies from `requirements-full.txt`.
 
@@ -93,8 +95,28 @@ The `app.py` Streamlit UI is in **read-only showcase mode** — live processing 
 
 The app has two views, switched in the sidebar: **Showcase** (pipeline overview, an **OCR Engine Comparison** table right after the Pipeline section, and curated documents, `CURATED_FILES`) and **Needs review** (`?view=review`), which lists every item in `output/*.json` with `failed` entries, a `__review__.needed` payable, or a payable failing the ERP oracle, with counts per category, the PDF page next to the extracted fields, and the latest human decision. The loading/classification and decision logic lives in `src/review.py` (tested offline in `tests/test_review.py`). Recording decisions (Approve / Reject / Needs re-run + note, appended to the git-ignored `review/decisions.jsonl`) is only enabled when `INVOICE2ERP_REVIEW_EDIT=1` is set; otherwise the controls are shown disabled.
 
+## Pitch site and AWS deployment
+
+A second front end, separate from Streamlit, that runs on AWS. The pipeline is not deployed: it runs locally ahead of time, and its output is loaded into AWS.
+
+- `site/` holds static HTML/CSS/JS (landing page with an invoice explorer in `app.js`, contact form in `contact.html`/`contact.js`). It fetches data from the same origin under `/api/`.
+- `backend/web/` is a single Lambda (`handler.handler`, Python 3.13). `handler.py` routes `/api/*` to `api.py` and serves every other path as a key from the private S3 bucket (`documents/<stem>.pdf` included). `api.py` serves `GET /api/invoices` (summary fields via a paged DynamoDB scan), `GET /api/invoices/<id>` (full record with the parsed `payable`) and `GET /api/invoices/<id>/export/<erp>` (see below). Config comes from the `SITE_BUCKET` and `INVOICE_TABLE` env vars. The Lambda zip is built from an explicit file list in `infra/main.tf` (`handler.py`, `api.py`, `src/erp_export.py`, `erp.py`, all at the zip root): a new module the Lambda imports must be added there.
+- `src/erp_export.py` maps one payable to SAP S/4HANA (`A_SupplierInvoice` deep insert with G/L and tax lines), NetSuite (`vendorbill` / `vendorcredit`, SuiteScript field ids) and Dynamics 365 Business Central (`purchaseInvoice` / `purchaseCreditMemo`). Line amounts come from `erp.py`'s own helpers, so each export adds up to the booked gross (`tests/test_erp_export.py` checks this for every payable in `output/`). Customer-specific codes (G/L account, tax codes, payment terms, item number) come from an optional `mapping` argument; missing ones stay empty and are listed in `needs_mapping`. The site's explorer shows it under an "Export to ERP" tab.
+- `infra/` is Terraform: S3 bucket (public access blocked), DynamoDB table `invoice2erp-invoices` (provisioned 5/5 capacity), the Lambda with a public Function URL, and a least-privilege IAM role. `terraform apply` zips `backend/web/` and uploads every file under `site/`, so redeploying the site or the API is just `apply`. Defaults: region `ap-southeast-2`, AWS profile `personal` (`infra/variables.tf`). State, plan and `web.zip` are git-ignored.
+- `tools/load_invoices.py` loads `output/*.json` into DynamoDB (one item per payable, id `<stem>-<n>`) and uploads the PDFs. It imports `erp_book` read-only to store a `status` of `balanced` / `mismatch` / `no_total`; a blank `gross_total` is `no_total`, not a pass. Its `EXCLUDE` set keeps documents off the site. It needs `boto3`, which no requirements file lists.
+
+```bash
+terraform -chdir=infra init
+terraform -chdir=infra apply
+python tools/load_invoices.py --table invoice2erp-invoices --bucket "$(terraform -chdir=infra output -raw bucket_name)"
+terraform -chdir=infra output -raw site_url
+```
+
+No tests cover `site/`, `backend/web/` or `infra/`.
+
 ## Tools & Measurements
 
+- `tools/load_invoices.py`: see "Pitch site and AWS deployment" above.
 - `tools/measure_payables.py` — replays every payable in `output/*.json` through `erp_book()` offline and writes `measurements/payables_baseline.csv`. Use it to measure accuracy changes; it needs no API keys.
 - `tools/diag_five.py` — prints `erp_book()` internals for named payables, for diagnosing failures.
 - `tools/ocr_benchmark/` — OCR-engine benchmark harness; results in `measurements/ocr_benchmark/`, write-up in `docs/ocr_benchmark_and_project_roadmap.md`. The app's comparison table reads those saved results via `src/ocr_comparison.py` (tested in `tests/test_ocr_comparison.py`); it never re-runs an engine.

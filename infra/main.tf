@@ -72,10 +72,28 @@ resource "aws_iam_role_policy_attachment" "web_logs" {
 }
 
 # Terraform zips the handler for us.
+# The Lambda package: the handler and API, plus the ERP export mapping and the erp.py
+# oracle it imports (both copied unchanged to the zip root).
 data "archive_file" "web" {
   type        = "zip"
-  source_dir  = "${path.module}/../backend/web"
   output_path = "${path.module}/web.zip"
+
+  source {
+    content  = file("${path.module}/../backend/web/handler.py")
+    filename = "handler.py"
+  }
+  source {
+    content  = file("${path.module}/../backend/web/api.py")
+    filename = "api.py"
+  }
+  source {
+    content  = file("${path.module}/../src/erp_export.py")
+    filename = "erp_export.py"
+  }
+  source {
+    content  = file("${path.module}/../erp.py")
+    filename = "erp.py"
+  }
 }
 
 resource "aws_lambda_function" "web" {
@@ -126,7 +144,7 @@ resource "aws_s3_object" "site_files" {
   key          = each.value
   source       = "${path.module}/../site/${each.value}"
   etag         = filemd5("${path.module}/../site/${each.value}")
-  content_type = lookup({ html = "text/html", css = "text/css", js = "application/javascript", json = "application/json" }, regex("[^.]+$", each.value), "application/octet-stream")
+  content_type = lookup({ html = "text/html", css = "text/css", js = "application/javascript", json = "application/json", svg = "image/svg+xml" }, regex("[^.]+$", each.value), "application/octet-stream")
 }
 
 # ---- Invoice data -------------------------------------------------------
