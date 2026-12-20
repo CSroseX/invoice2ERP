@@ -10,8 +10,11 @@ from src.reconciler import (
     drop_uncharged_components,
     fill_missing_line_amount,
     fix_discount_lines,
+    price_from_single_unit_total,
+    reconcile_after_grounding,
     reconcile_line_items,
     reconcile_payable,
+    sign_from_printed_total,
 )
 
 
@@ -353,3 +356,71 @@ def test_no_rewrite_when_line_totals_do_not_cover_subtotal():
 
     assert records == []
     assert out["line_items"][0]["unit_price"] == "65.26"
+
+
+# --- second pass after grounding ---------------------------------------------------------
+
+def test_credit_line_takes_sign_of_printed_total():
+    payable = {"line_items": [{"description": "Parking discount 20%", "quantity": "1.00",
+                               "unit_price": "200.00", "discount_percentage": "20.00",
+                               "total": "-200.00"}]}
+    out, records = sign_from_printed_total(payable)
+
+    li = out["line_items"][0]
+    assert li["quantity"] == "-1.00" and li["discount_percentage"] == ""
+    assert records[0]["field"] == "quantity"
+
+
+def test_sign_kept_when_printed_total_does_not_match_amount():
+    payable = {"line_items": [{"description": "Fee", "quantity": "1", "unit_price": "200.00",
+                               "total": "-150.00"}]}
+    assert sign_from_printed_total(payable) == (payable, [])
+
+
+def test_one_unit_price_taken_from_printed_total():
+    payable = {"line_items": [{"description": "Fee", "quantity": "1.00", "unit_price": "",
+                               "total": "63479.69"}]}
+    out, records = price_from_single_unit_total(payable)
+
+    assert out["line_items"][0]["unit_price"] == "63479.69" and len(records) == 1
+
+
+def test_price_not_taken_from_total_for_several_units():
+    payable = {"line_items": [{"description": "Fee", "quantity": "3", "unit_price": "",
+                               "total": "30.00"}]}
+    assert price_from_single_unit_total(payable) == (payable, [])
+
+
+def test_second_pass_leaves_a_booking_payable_alone():
+    # 9 x 6.00 + 2 x 20.00 books the printed 94.00, so the priced line without a total stays.
+    payable = {"gross_total": "94.00", "subtotal": "54.00", "line_items": [
+        {"description": "Led bar", "quantity": "9", "unit_price": "6.00", "total": "54.00"},
+        {"description": "Speaker", "quantity": "2", "unit_price": "20.00", "total": ""}]}
+    assert reconcile_after_grounding(payable) == (payable, [])
+
+
+def test_second_pass_removes_kit_parts_whose_totals_grounding_blanked():
+    out, records = reconcile_after_grounding(_kit())
+
+    assert [li["description"] for li in out["line_items"]] == ["Led bar", "Speaker kit"]
+    assert {r["step"] for r in records} == {"drop_uncharged_components"}
+
+
+def test_second_pass_reads_discount_line_once_when_header_repeats_it():
+    payable = {
+        "subtotal": "", "gross_total": "91.70", "discount_amount": "8.30",
+        "line_items": [
+            {"description": "Coffee", "quantity": "1", "unit_price": "100.00", "total": "100.00"},
+            {"description": "Desconto em Valor", "quantity": "1", "unit_price": "8.30", "total": "8.30"},
+        ],
+    }
+    out, records = reconcile_after_grounding(payable)
+
+    assert out["line_items"][1]["quantity"] == "-1" and out["discount_amount"] == ""
+    assert [r["step"] for r in records] == ["discount_line_sign", "discount_line_sign"]
+
+
+def test_second_pass_changes_nothing_unless_the_printed_gross_books():
+    payable = {"gross_total": "500.00", "line_items": [
+        {"description": "Fee", "quantity": "1", "unit_price": "", "total": "63.00"}]}
+    assert reconcile_after_grounding(payable) == (payable, [])

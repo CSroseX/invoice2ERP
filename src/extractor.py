@@ -42,7 +42,7 @@ from src.grounding import verify_payable_grounding
 from src.logging_config import configure_console_logging, get_audit_logger
 from src.master_matcher import MasterDataMatcher
 from src.ocr_engine import extract_text
-from src.reconciler import reconcile_payable
+from src.reconciler import reconcile_after_grounding, reconcile_payable
 from src.segmenter import segment_document_text
 
 load_dotenv(override=True)
@@ -127,6 +127,9 @@ def extract_payable_from_text(
             payable_data = deduplicate_tax_placement(payable_data)
             payable_data, reconciliation_audit = reconcile_payable(payable_data, ocr_text)
             grounded_payable, grounding_warnings = verify_payable_grounding(payable_data, ocr_text, reconciliation_audit)
+            grounded_payable, second_pass = reconcile_after_grounding(grounded_payable, ocr_text)
+            if second_pass:
+                reconciliation_audit["after_grounding"] = second_pass
             verify_structural_integrity(grounded_payable)
             audit.update(
                 grounding_warnings=len(grounding_warnings),

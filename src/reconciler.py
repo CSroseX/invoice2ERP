@@ -470,6 +470,124 @@ def detect_self_consistency_gap(payable: dict) -> dict | None:
     return None
 
 
+def _books_printed_gross(payable: dict) -> bool:
+    gross = str(payable.get("gross_total") or "").strip()
+    if not gross:
+        return False
+    return abs(erp_book(payable)["will_book_gross"] - num(gross)) < _TOLERANCE
+
+
+def _negated(quantity) -> str:
+    """The printed quantity with a minus sign, digits unchanged ("1.00" -> "-1.00")."""
+    return "-" + (str(quantity or "").strip().lstrip("+-") or "1")
+
+
+def sign_from_printed_total(payable: dict) -> tuple[dict, list[dict]]:
+    """Credit lines print a negative amount ("-1  12 695.94  -12 695.94"). When the model kept
+    the printed negative total but a positive quantity and price, the line is booked as a
+    charge. The quantity takes the sign of the printed total, provided quantity x price
+    (with or without the line's discount percentage) equals that total in size. A percentage
+    that only made sense as the line's name ("discount 20%") is cleared when the amount
+    already matches without it."""
+    lines = payable.get("line_items")
+    if not isinstance(lines, list):
+        return payable, []
+    records, out = [], []
+    for idx, li in enumerate(lines):
+        if isinstance(li, dict):
+            total_s = str(li.get("total") or "").strip()
+            qty, price = num(li.get("quantity")), num(li.get("unit_price"))
+            total = num(total_s) if total_s else 0.0
+            if total < 0 and qty * price > 0:
+                plain = round2(abs(qty * price))
+                pct = num(li.get("discount_percentage"))
+                with_pct = round2(abs(qty * price) * (1 - pct / 100)) if pct else None
+                if abs(plain - abs(total)) < _LINE_TOLERANCE or (
+                        with_pct is not None and abs(with_pct - abs(total)) < _LINE_TOLERANCE):
+                    new = {**li, "quantity": _negated(li.get("quantity"))}
+                    if pct and abs(plain - abs(total)) < _LINE_TOLERANCE:
+                        new["discount_percentage"] = ""
+                    records.append({"line_index": idx, "field": "quantity",
+                                    "before": li.get("quantity"), "after": new["quantity"],
+                                    "trigger": "printed line total is negative"})
+                    li = new
+        out.append(li)
+    if not records:
+        return payable, []
+    return {**payable, "line_items": out}, records
+
+
+def price_from_single_unit_total(payable: dict) -> tuple[dict, list[dict]]:
+    """A one-unit line whose price was blanked (not printed as the model gave it) but whose
+    printed total survived: for one unit the price is that printed amount."""
+    lines = payable.get("line_items")
+    if not isinstance(lines, list):
+        return payable, []
+    records, out = [], []
+    for idx, li in enumerate(lines):
+        if (isinstance(li, dict) and abs(num(li.get("quantity"))) == 1
+                and not str(li.get("unit_price") or "").strip()
+                and num(li.get("total")) != 0):
+            price = round2(num(li.get("total")) / num(li.get("quantity")))
+            li = {**li, "unit_price": f"{price:.2f}"}
+            records.append({"line_index": idx, "field": "unit_price", "before": "",
+                            "after": li["unit_price"], "trigger": "one unit; printed line total"})
+        out.append(li)
+    if not records:
+        return payable, []
+    return {**payable, "line_items": out}, records
+
+
+def _discount_sign_readings(payable: dict):
+    """Alternative readings of positive discount lines as deductions: each such line read as
+    negative, alone and, when the header prints the same amount as its discount, with that
+    header discount not taken a second time."""
+    lines = payable.get("line_items") or []
+    header_discount = abs(num(payable.get("discount_amount")))
+    for i, li in enumerate(lines):
+        if not (isinstance(li, dict) and _is_discount_line(li) and _line_amount(li) > 0):
+            continue
+        flipped = [dict(x) if isinstance(x, dict) else x for x in lines]
+        flipped[i]["quantity"] = _negated(li.get("quantity"))
+        if str(flipped[i].get("total") or "").strip():
+            flipped[i]["total"] = f"-{abs(num(flipped[i].get('total'))):.2f}"
+        record = {"line_index": i, "field": "quantity", "before": li.get("quantity"),
+                  "after": flipped[i]["quantity"],
+                  "trigger": "discount line read as a deduction"}
+        yield {**payable, "line_items": flipped}, [record]
+        if header_discount and abs(header_discount - _line_amount(li)) < _LINE_TOLERANCE:
+            yield ({**payable, "line_items": flipped, "discount_amount": ""},
+                   [record, {"field": "discount_amount", "before": payable.get("discount_amount"),
+                             "after": "", "trigger": "same deduction printed as a line"}])
+
+
+def reconcile_after_grounding(payable: dict, ocr_text: str = "") -> tuple[dict, list[dict]]:
+    """Second pass on the grounded payable, for payables that do not book their printed gross.
+
+    Grounding blanks every number the page does not print, which can leave a line without the
+    price or total the first pass relied on. This pass works only with what grounding kept
+    and the OCR text: it drops priced parts of a package, takes credit-line signs from printed
+    totals, takes a one-unit price from its printed total, fills the single line with no
+    amount whose remainder is printed on its row, and reads a positive discount line as a
+    deduction. Its changes are kept only if the payable then books its printed gross; a
+    payable that already books is never touched. No number that is not printed is introduced.
+    """
+    if _books_printed_gross(payable) or not str(payable.get("gross_total") or "").strip():
+        return payable, []
+    trial, records = payable, []
+    for step in (drop_uncharged_components, sign_from_printed_total, price_from_single_unit_total):
+        trial, recs = step(trial)
+        records += [{"step": step.__name__, **r} for r in recs]
+    trial, recs = fill_missing_line_amount(trial, ocr_text)
+    records += [{"step": "fill_missing_line_amount", **r} for r in recs]
+    if _books_printed_gross(trial):
+        return trial, records
+    for reading, recs in _discount_sign_readings(trial):
+        if _books_printed_gross(reading):
+            return reading, records + [{"step": "discount_line_sign", **r} for r in recs]
+    return payable, []
+
+
 def reconcile_payable(payable: dict, ocr_text: str = "") -> tuple[dict, dict[str, Any]]:
     """Run all reconciliation/detection steps in order. Returns (payable, audit) where audit
     carries every change made and every gap detected, for the pipeline trace."""
