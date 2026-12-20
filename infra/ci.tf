@@ -7,7 +7,8 @@
 locals {
   tfstate_bucket_arn = "arn:aws:s3:::invoice2erp-tfstate-${data.aws_caller_identity.me.account_id}"
   tfstate_key        = "invoice2erp/terraform.tfstate"
-  github_repo        = "CSroseX/invoice2ERP"
+  # GitHub uses immutable OIDC subjects (owner/repo IDs appended) for this repo.
+  github_sub_prefix = "repo:CSroseX@115336076/invoice2ERP@1368325050"
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
@@ -30,7 +31,7 @@ data "aws_iam_policy_document" "github_deploy_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_repo}:ref:refs/heads/main"]
+      values   = ["${local.github_sub_prefix}:ref:refs/heads/main"]
     }
   }
 }
