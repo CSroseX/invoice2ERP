@@ -298,6 +298,11 @@ def reconcile_payable(payable: dict) -> tuple[dict, dict[str, Any]]:
     carries every change made and every gap detected, for the pipeline trace."""
     audit: dict[str, Any] = {}
 
+    # Runs first: it removes lines, and later steps record line indices for grounding.
+    payable, components = drop_uncharged_components(payable)
+    if components:
+        audit["uncharged_components"] = components
+
     payable, line_records = reconcile_line_items(payable)
     if line_records:
         audit["line_reconciliations"] = line_records
@@ -305,10 +310,6 @@ def reconcile_payable(payable: dict) -> tuple[dict, dict[str, Any]]:
     payable, charge_warnings = dedupe_charges_against_header_tax(payable)
     if charge_warnings:
         audit["charge_dedup_warnings"] = charge_warnings
-
-    payable, components = drop_uncharged_components(payable)
-    if components:
-        audit["uncharged_components"] = components
 
     payable, unbilled = drop_unbilled_charges(payable)
     if unbilled:
