@@ -538,10 +538,46 @@ def price_from_single_unit_total(payable: dict) -> tuple[dict, list[dict]]:
     return {**payable, "line_items": out}, records
 
 
-def _discount_sign_readings(payable: dict):
-    """Alternative readings of positive discount lines as deductions: each such line read as
-    negative, alone and, when the header prints the same amount as its discount, with that
-    header discount not taken a second time."""
+def _description_rows(li: dict, rows: list[str]) -> list[str]:
+    """OCR rows that name this line (its first three words longer than two letters)."""
+    words = [w.lower() for w in str(li.get("description") or "").split() if len(w) > 2][:3]
+    if not words:
+        return []
+    return [row for row in rows if all(w in row.lower() for w in words)]
+
+
+def price_from_total_on_row(payable: dict, ocr_text: str) -> tuple[dict, list[dict]]:
+    """A line whose price was blanked while its quantity and total survived: total / quantity
+    is taken only when it divides exactly to cents and those digits are printed on the line's
+    own row (an OCR stray digit after them is tolerated, "600.001" for "600.00")."""
+    lines = payable.get("line_items")
+    if not ocr_text or not isinstance(lines, list):
+        return payable, []
+    rows = ocr_text.splitlines()
+    records, out = [], []
+    for idx, li in enumerate(lines):
+        if isinstance(li, dict) and not str(li.get("unit_price") or "").strip():
+            qty, total = num(li.get("quantity")), num(li.get("total"))
+            if qty and total and abs(qty) != 1:
+                price = round2(total / qty)
+                if abs(round2(price * qty) - total) < 0.005 and price > 0:
+                    pattern = _digits_pattern(price)[:-len(r"(?![\d])")]
+                    if any(re.search(pattern, row) for row in _description_rows(li, rows)):
+                        li = {**li, "unit_price": f"{price:.2f}"}
+                        records.append({"line_index": idx, "field": "unit_price", "before": "",
+                                        "after": li["unit_price"],
+                                        "trigger": "printed total / printed quantity, printed on its row"})
+        out.append(li)
+    if not records:
+        return payable, []
+    return {**payable, "line_items": out}, records
+
+
+def _alternative_readings(payable: dict):
+    """Alternative readings of printed values, tried one at a time:
+    a positive discount line read as a deduction (and, when the header prints the same amount
+    as its discount, that header discount not taken a second time); a header charge that
+    repeats the amount of a line not charged a second time."""
     lines = payable.get("line_items") or []
     header_discount = abs(num(payable.get("discount_amount")))
     for i, li in enumerate(lines):
@@ -551,14 +587,23 @@ def _discount_sign_readings(payable: dict):
         flipped[i]["quantity"] = _negated(li.get("quantity"))
         if str(flipped[i].get("total") or "").strip():
             flipped[i]["total"] = f"-{abs(num(flipped[i].get('total'))):.2f}"
-        record = {"line_index": i, "field": "quantity", "before": li.get("quantity"),
-                  "after": flipped[i]["quantity"],
+        record = {"step": "discount_line_sign", "line_index": i, "field": "quantity",
+                  "before": li.get("quantity"), "after": flipped[i]["quantity"],
                   "trigger": "discount line read as a deduction"}
         yield {**payable, "line_items": flipped}, [record]
         if header_discount and abs(header_discount - _line_amount(li)) < _LINE_TOLERANCE:
             yield ({**payable, "line_items": flipped, "discount_amount": ""},
-                   [record, {"field": "discount_amount", "before": payable.get("discount_amount"),
-                             "after": "", "trigger": "same deduction printed as a line"}])
+                   [record, {"step": "discount_line_sign", "field": "discount_amount",
+                             "before": payable.get("discount_amount"), "after": "",
+                             "trigger": "same deduction printed as a line"}])
+    amounts = [_line_amount(li) for li in lines if isinstance(li, dict)]
+    for field in _CHARGE_FIELDS:
+        value = num(payable.get(field))
+        if value and any(abs(value - a) < _LINE_TOLERANCE for a in amounts):
+            yield ({**payable, field: ""},
+                   [{"step": "charge_repeated_as_line", "field": field,
+                     "before": payable.get(field), "after": "",
+                     "trigger": "header charge repeats a line amount"}])
 
 
 def reconcile_after_grounding(payable: dict, ocr_text: str = "") -> tuple[dict, list[dict]]:
@@ -569,7 +614,7 @@ def reconcile_after_grounding(payable: dict, ocr_text: str = "") -> tuple[dict, 
     and the OCR text: it drops priced parts of a package, takes credit-line signs from printed
     totals, takes a one-unit price from its printed total, fills the single line with no
     amount whose remainder is printed on its row, and reads a positive discount line as a
-    deduction. Its changes are kept only if the payable then books its printed gross; a
+    deduction or a header charge that repeats a line as charged once. Its changes are kept only if the payable then books its printed gross; a
     payable that already books is never touched. No number that is not printed is introduced.
     """
     if _books_printed_gross(payable) or not str(payable.get("gross_total") or "").strip():
@@ -578,13 +623,14 @@ def reconcile_after_grounding(payable: dict, ocr_text: str = "") -> tuple[dict, 
     for step in (drop_uncharged_components, sign_from_printed_total, price_from_single_unit_total):
         trial, recs = step(trial)
         records += [{"step": step.__name__, **r} for r in recs]
-    trial, recs = fill_missing_line_amount(trial, ocr_text)
-    records += [{"step": "fill_missing_line_amount", **r} for r in recs]
+    for step in (price_from_total_on_row, fill_missing_line_amount):
+        trial, recs = step(trial, ocr_text)
+        records += [{"step": step.__name__, **r} for r in recs]
     if _books_printed_gross(trial):
         return trial, records
-    for reading, recs in _discount_sign_readings(trial):
+    for reading, recs in _alternative_readings(trial):
         if _books_printed_gross(reading):
-            return reading, records + [{"step": "discount_line_sign", **r} for r in recs]
+            return reading, records + recs
     return payable, []
 
 

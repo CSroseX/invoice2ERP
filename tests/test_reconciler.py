@@ -11,6 +11,7 @@ from src.reconciler import (
     fill_missing_line_amount,
     fix_discount_lines,
     price_from_single_unit_total,
+    price_from_total_on_row,
     reconcile_after_grounding,
     reconcile_line_items,
     reconcile_payable,
@@ -424,3 +425,34 @@ def test_second_pass_changes_nothing_unless_the_printed_gross_books():
     payable = {"gross_total": "500.00", "line_items": [
         {"description": "Fee", "quantity": "1", "unit_price": "", "total": "63.00"}]}
     assert reconcile_after_grounding(payable) == (payable, [])
+
+
+_RENT_OCR = "Rental 2 Units X6 Days      12      600.001      7,200 00\nMANAGEMENT FEE 9%   648.00\n"
+
+
+def test_price_from_total_when_its_digits_are_on_the_row():
+    payable = {"line_items": [{"description": "Rental 2 Units", "quantity": "12",
+                               "unit_price": "", "total": "7200.00"}]}
+    out, records = price_from_total_on_row(payable, _RENT_OCR)
+
+    assert out["line_items"][0]["unit_price"] == "600.00" and len(records) == 1
+
+
+def test_price_not_derived_when_not_printed_on_the_row():
+    payable = {"line_items": [{"description": "Rental 2 Units", "quantity": "12",
+                               "unit_price": "", "total": "7200.00"}]}
+    assert price_from_total_on_row(payable, "Rental 2 Units 12 7,200.00") == (payable, [])
+
+
+def test_second_pass_charges_a_fee_printed_as_line_and_header_once():
+    payable = {
+        "subtotal": "7200.00", "gross_total": "7848.00", "extra_charges": "648.00",
+        "line_items": [
+            {"description": "Rental 2 Units", "quantity": "12", "unit_price": "", "total": "7200.00"},
+            {"description": "MANAGEMENT FEE", "quantity": "1", "unit_price": "648.00", "total": "648.00"},
+        ],
+    }
+    out, records = reconcile_after_grounding(payable, _RENT_OCR)
+
+    assert out["extra_charges"] == "" and out["line_items"][0]["unit_price"] == "600.00"
+    assert [r["step"] for r in records] == ["price_from_total_on_row", "charge_repeated_as_line"]
