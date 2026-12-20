@@ -160,6 +160,54 @@ def dedupe_charges_against_header_tax(payable: dict) -> tuple[dict, list[dict]]:
     return reconciled, warnings
 
 
+def _without_taxes(payable: dict) -> dict:
+    """The payable with every header and line tax removed (amounts and rates)."""
+    stripped = dict(payable)
+    stripped["taxes"] = []
+    lines = []
+    for li in payable.get("line_items") or []:
+        if isinstance(li, dict):
+            li = {**li, "tax_rate": "", "tax_amount": "", "taxes": []}
+        lines.append(li)
+    stripped["line_items"] = lines
+    return stripped
+
+
+def _has_any_tax(payable: dict) -> bool:
+    for t in payable.get("taxes") or []:
+        if isinstance(t, dict) and (num(t.get("tax_amount")) or num(t.get("tax_rate"))):
+            return True
+    for li in payable.get("line_items") or []:
+        if not isinstance(li, dict):
+            continue
+        if num(li.get("tax_amount")) or num(li.get("tax_rate")) or li.get("taxes"):
+            return True
+    return False
+
+
+def drop_tax_inside_prices(payable: dict) -> tuple[dict, list[dict]]:
+    """Remove taxes that are already inside tax-inclusive prices.
+
+    Some documents print prices and line totals with VAT included ("P.VENDA C/IVA",
+    "Unit Price (incl vat)"). The lines alone then add up to the printed gross, and adding
+    the printed VAT again double-counts it. The taxes are dropped only when the payable books
+    the printed gross without them and does not book it with them: the choice is between two
+    readings of printed values, no number is invented. The printed total_tax_amount is kept.
+    """
+    printed_gross = num(payable.get("gross_total"))
+    if printed_gross == 0 or not _has_any_tax(payable):
+        return payable, []
+    stripped = _without_taxes(payable)
+    foots_with = abs(erp_book(payable)["will_book_gross"] - printed_gross) < _TOLERANCE
+    foots_without = abs(erp_book(stripped)["will_book_gross"] - printed_gross) < _TOLERANCE
+    if foots_without and not foots_with:
+        return stripped, [{
+            "reason": "lines add up to the printed gross without tax: prices include tax, "
+                      "so header and line taxes were not added again",
+        }]
+    return payable, []
+
+
 def detect_self_consistency_gap(payable: dict) -> dict | None:
     """Detection only — flags a payable whose header arithmetic foots (subtotal+tax==gross)
     but whose assembled line/tax components do not foot to that same subtotal+tax. This is
@@ -196,6 +244,10 @@ def reconcile_payable(payable: dict) -> tuple[dict, dict[str, Any]]:
     payable, charge_warnings = dedupe_charges_against_header_tax(payable)
     if charge_warnings:
         audit["charge_dedup_warnings"] = charge_warnings
+
+    payable, inclusive = drop_tax_inside_prices(payable)
+    if inclusive:
+        audit["tax_inclusive_prices"] = inclusive
 
     gap = detect_self_consistency_gap(payable)
     if gap:

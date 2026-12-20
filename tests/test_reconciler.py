@@ -5,6 +5,7 @@ from src.reconciler import (
     _format_price,
     dedupe_charges_against_header_tax,
     detect_self_consistency_gap,
+    drop_tax_inside_prices,
     reconcile_line_items,
     reconcile_payable,
 )
@@ -119,3 +120,50 @@ def test_derived_unit_price_rounded_to_six_decimals():
                                              (100 / 3, "33.333333")])
 def test_format_price(value, expected):
     assert _format_price(value) == expected
+
+
+def _inclusive(**overrides):
+    # Prices printed with 23% VAT included: 400 x 0.40 + 200 x 0.08 = 176.00 = printed gross.
+    base = {
+        "gross_total": "176.00",
+        "subtotal": "143.09",
+        "total_tax_amount": "32.91",
+        "taxes": [],
+        "line_items": [
+            {"quantity": "400", "unit_price": "0.40", "total": "160.00", "tax_rate": "23.00"},
+            {"quantity": "200", "unit_price": "0.08", "total": "16.00", "tax_rate": "23.00"},
+        ],
+    }
+    base.update(overrides)
+    return base
+
+
+def test_tax_inside_inclusive_prices_is_not_added_again():
+    out, records = drop_tax_inside_prices(_inclusive())
+
+    assert len(records) == 1
+    assert all(li["tax_rate"] == "" for li in out["line_items"])
+    assert out["total_tax_amount"] == "32.91"  # printed figure kept for reference
+
+
+def test_header_tax_inside_inclusive_prices_is_dropped():
+    lines = [{"quantity": "1", "unit_price": "1633.98"}]
+    out, records = drop_tax_inside_prices(_inclusive(
+        gross_total="1683.98", freight_charges="50.00", line_items=lines,
+        taxes=[{"tax_rate": "", "tax_amount": "169.83"}]))
+
+    assert records and out["taxes"] == []
+
+
+def test_genuine_tax_on_net_prices_is_kept():
+    # Net prices plus VAT foot to the gross: nothing is dropped.
+    net = _inclusive(gross_total="216.48")
+    out, records = drop_tax_inside_prices(net)
+
+    assert records == [] and out is net
+
+
+def test_tax_kept_when_neither_reading_books_the_gross():
+    out, records = drop_tax_inside_prices(_inclusive(gross_total="999.00"))
+
+    assert records == [] and out["line_items"][0]["tax_rate"] == "23.00"
