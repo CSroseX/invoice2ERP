@@ -7,6 +7,7 @@ from src.reconciler import (
     detect_self_consistency_gap,
     drop_tax_inside_prices,
     drop_unbilled_charges,
+    drop_uncharged_components,
     reconcile_line_items,
     reconcile_payable,
 )
@@ -209,5 +210,40 @@ def test_charges_kept_when_payable_already_books_the_gross():
     payable = _charged(subtotal="110.00", gross_total="110.00", line_items=lines,
                        excise_duties="", extra_charges="", freight_charges="10.00")
     out, records = drop_unbilled_charges(payable)
+
+    assert records == [] and out is payable
+
+
+def _kit(**overrides):
+    # Kit line 103.60 is charged; its parts list a price but no amount. 54 + 103.60 = 157.60.
+    base = {
+        "subtotal": "157.60", "discount_amount": "", "gross_total": "157.60",
+        "line_items": [
+            {"description": "Led bar", "quantity": "9", "unit_price": "6.00", "total": "54.00"},
+            {"description": "Speaker kit", "quantity": "1", "unit_price": "103.60", "total": "103.60"},
+            {"description": "Speaker", "quantity": "2", "unit_price": "20.00", "total": ""},
+            {"description": "Cable", "quantity": "4", "unit_price": "0.10", "total": ""},
+        ],
+    }
+    base.update(overrides)
+    return base
+
+
+def test_kit_parts_without_amount_are_removed():
+    out, records = drop_uncharged_components(_kit())
+
+    assert [li["description"] for li in out["line_items"]] == ["Led bar", "Speaker kit"]
+    assert [r["description"] for r in records] == ["Speaker", "Cable"]
+
+
+def test_kit_parts_removed_when_amounts_cover_subtotal_before_discount():
+    out, records = drop_uncharged_components(_kit(subtotal="141.84", discount_amount="15.76"))
+
+    assert len(out["line_items"]) == 2 and len(records) == 2
+
+
+def test_lines_kept_when_amounts_do_not_cover_subtotal():
+    payable = _kit(subtotal="200.00")
+    out, records = drop_uncharged_components(payable)
 
     assert records == [] and out is payable

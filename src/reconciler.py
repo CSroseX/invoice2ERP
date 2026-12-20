@@ -160,6 +160,38 @@ def dedupe_charges_against_header_tax(payable: dict) -> tuple[dict, list[dict]]:
     return reconciled, warnings
 
 
+def drop_uncharged_components(payable: dict) -> tuple[dict, list[dict]]:
+    """Remove lines that list a price but no amount when the amounts already cover the subtotal.
+
+    Rental and kit invoices often list the parts of a package under it ("1 x Speaker kit
+    103,60" followed by "2 x Speaker 20,00", "4 x Cable 0,10" with no amount column). Only the
+    package is charged. Those parts are removed only when the lines that do print an amount add
+    up to the printed subtotal (before or after the printed discount), so the parts provably
+    carry no charge of their own.
+    """
+    lines = payable.get("line_items")
+    if not isinstance(lines, list):
+        return payable, []
+    with_total = [li for li in lines if isinstance(li, dict) and str(li.get("total") or "").strip()]
+    without = [li for li in lines if isinstance(li, dict) and not str(li.get("total") or "").strip()
+               and num(li.get("unit_price")) != 0]
+    if not with_total or not without:
+        return payable, []
+    printed_sub = num(payable.get("subtotal"))
+    if printed_sub == 0:
+        return payable, []
+    covered = sum(num(li.get("total")) for li in with_total)
+    discount = abs(num(payable.get("discount_amount")))
+    if not (abs(covered - printed_sub) < _TOLERANCE
+            or (discount and abs(covered - discount - printed_sub) < _TOLERANCE)):
+        return payable, []
+    kept = [li for li in lines if not any(li is w for w in without)]
+    return {**payable, "line_items": kept}, [{
+        "description": li.get("description", ""),
+        "reason": "no printed amount; the lines with amounts already add up to the printed subtotal",
+    } for li in without]
+
+
 def drop_unbilled_charges(payable: dict) -> tuple[dict, list[dict]]:
     """Blank header charge fields that the document's own totals show are not billed.
 
@@ -273,6 +305,10 @@ def reconcile_payable(payable: dict) -> tuple[dict, dict[str, Any]]:
     payable, charge_warnings = dedupe_charges_against_header_tax(payable)
     if charge_warnings:
         audit["charge_dedup_warnings"] = charge_warnings
+
+    payable, components = drop_uncharged_components(payable)
+    if components:
+        audit["uncharged_components"] = components
 
     payable, unbilled = drop_unbilled_charges(payable)
     if unbilled:
