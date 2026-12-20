@@ -31,6 +31,7 @@ from src.extraction.postprocessing import (
     apply_currency_stripping,
     apply_fix3_and_fix4_postprocessing,
     apply_locale_decimal_parsing,
+    apply_printed_line_discounts,
     deduplicate_tax_placement,
     repair_json_string,
     verify_structural_integrity,
@@ -122,6 +123,7 @@ def extract_payable_from_text(
             payable_data = apply_currency_stripping(payable_data)
             payable_data = apply_locale_decimal_parsing(payable_data)
             payable_data = apply_fix3_and_fix4_postprocessing(payable_data, ocr_text)
+            payable_data = apply_printed_line_discounts(payable_data, ocr_text)
             payable_data = deduplicate_tax_placement(payable_data)
             payable_data, reconciliation_audit = reconcile_payable(payable_data)
             grounded_payable, grounding_warnings = verify_payable_grounding(payable_data, ocr_text, reconciliation_audit)

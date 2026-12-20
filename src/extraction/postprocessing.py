@@ -319,6 +319,70 @@ def apply_fix3_and_fix4_postprocessing(payable: dict, ocr_text: str = "") -> dic
     return cleaned
 
 
+def _round2(x: float) -> float:
+    from decimal import Decimal, ROUND_HALF_UP
+    return float(Decimal(str(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def _printed_numbers(line: str) -> list[float]:
+    """Plain numbers printed on one OCR line ("51,00" -> 51.0, "34.69" -> 34.69)."""
+    out = []
+    for tok in re.findall(r'(?<![\d.,])\d{1,3}(?:[.,]\d+)?(?![\d])', line):
+        try:
+            out.append(float(tok.replace(",", ".")))
+        except ValueError:
+            pass
+    return out
+
+
+def apply_printed_line_discounts(payable: dict, ocr_text: str = "") -> dict:
+    """Restore a line discount percentage the model dropped.
+
+    A line whose quantity x unit_price is larger than its printed line total may carry a
+    printed discount ("24,000  34,69  51,00  407,95"). The percentage is set only when a
+    number printed on the same OCR line as that line total makes quantity x unit_price less
+    that percentage equal the printed total to the cent. Nothing is derived: the percentage
+    must be printed on the line.
+    """
+    lines = payable.get("line_items")
+    if not ocr_text or not isinstance(lines, list):
+        return payable
+    from src.grounding import _number_variants
+
+    text_lines = ocr_text.splitlines()
+    out_lines = []
+    changed = False
+    for li in lines:
+        if not isinstance(li, dict):
+            out_lines.append(li)
+            continue
+        qty, price, total = num(li.get("quantity")), num(li.get("unit_price")), num(li.get("total"))
+        has_discount = num(li.get("discount")) or num(li.get("discount_percentage"))
+        gross_line = qty * price
+        if has_discount or qty <= 0 or price <= 0 or total <= 0 or gross_line - total < 0.05:
+            out_lines.append(li)
+            continue
+        spellings = _number_variants(total)
+        found = None
+        for tl in text_lines:
+            if not any(sp in tl for sp in spellings):
+                continue
+            for d in _printed_numbers(tl):
+                if 0 < d < 100 and abs(_round2(gross_line - gross_line * d / 100.0) - total) <= 0.01:
+                    found = d
+                    break
+            if found is not None:
+                break
+        if found is None:
+            out_lines.append(li)
+            continue
+        out_lines.append({**li, "discount_percentage": f"{found:.2f}"})
+        changed = True
+    if not changed:
+        return payable
+    return {**payable, "line_items": out_lines}
+
+
 def deduplicate_tax_placement(payable: dict) -> dict:
     """General Rule 5 & Rule 11 Tax Placement & Charge Deduplication Logic:
     Prevents tax and fee duplication between line_items[] and header fields.
