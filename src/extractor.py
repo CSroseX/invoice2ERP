@@ -138,14 +138,17 @@ def extract_payable_from_text(
             )
             if reconciliation_audit:
                 grounded_payable["__reconciliation__"] = reconciliation_audit
+            review_reasons = []
             if json_repaired:
-                grounded_payable["__review__"] = {
-                    "needed": True,
-                    "reasons": [
-                        f"llm_response_truncated: repaired JSON after {len(providers_tried)} "
-                        f"provider{'s' if len(providers_tried) != 1 else ''}"
-                    ],
-                }
+                review_reasons.append(
+                    f"llm_response_truncated: repaired JSON after {len(providers_tried)} "
+                    f"provider{'s' if len(providers_tried) != 1 else ''}"
+                )
+            if second_pass:
+                steps = sorted({r["step"] for r in second_pass})
+                review_reasons.append("balanced_after_repair: " + ", ".join(steps))
+            if review_reasons:
+                grounded_payable["__review__"] = {"needed": True, "reasons": review_reasons}
             return _matcher.resolve_payable(grounded_payable, text_context=ocr_text)
         except Exception as e:
             if not allow_fallback:

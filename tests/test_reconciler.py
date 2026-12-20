@@ -3,6 +3,7 @@ import pytest
 
 from src.reconciler import (
     _format_price,
+    charge_repeated_as_line,
     dedupe_charges_against_header_tax,
     detect_self_consistency_gap,
     drop_tax_inside_prices,
@@ -16,6 +17,7 @@ from src.reconciler import (
     reconcile_line_items,
     reconcile_payable,
     sign_from_printed_total,
+    withholding_not_invoiced,
 )
 
 
@@ -306,7 +308,7 @@ def test_discount_line_read_as_deduction_when_remainder_confirms_it():
     out, records = fill_missing_line_amount(payable, ocr)
 
     assert out["line_items"][0]["unit_price"] == "300.00"
-    assert out["line_items"][1]["unit_price"] == "-20.00"
+    assert out["line_items"][1]["quantity"] == "-1"
 
 
 def test_percentage_not_applied_again_on_discount_line():
@@ -456,3 +458,44 @@ def test_second_pass_charges_a_fee_printed_as_line_and_header_once():
 
     assert out["extra_charges"] == "" and out["line_items"][0]["unit_price"] == "600.00"
     assert [r["step"] for r in records] == ["price_from_total_on_row", "charge_repeated_as_line"]
+
+
+def test_withholding_left_out_of_the_invoice():
+    payable = {"taxes": [{"tax_type": "VAT", "tax_amount": "549.36"},
+                         {"tax_type": "WITHHOLDING TAX", "tax_amount": "-235.44"}]}
+    out, records = withholding_not_invoiced(payable)
+
+    assert out["taxes"] == [{"tax_type": "VAT", "tax_amount": "549.36"}] and len(records) == 1
+
+
+def test_repeated_charge_needs_a_line_that_names_a_charge():
+    payable = {"freight_charges": "25.00", "line_items": [
+        {"description": "Widget", "quantity": "1", "unit_price": "25.00", "total": "25.00"}]}
+    assert charge_repeated_as_line(payable) == (payable, [])
+
+    payable["line_items"][0]["description"] = "Freight"
+    out, records = charge_repeated_as_line(payable)
+    assert out["freight_charges"] == "" and len(records) == 1
+
+
+def test_one_unit_price_not_taken_from_total_after_a_discount():
+    payable = {"line_items": [{"description": "Fee", "quantity": "1", "unit_price": "",
+                               "discount_percentage": "10", "total": "90.00"}]}
+    assert price_from_single_unit_total(payable) == (payable, [])
+
+
+def test_second_pass_combines_repairs_and_leaves_out_withholding():
+    payable = {
+        "subtotal": "7200.00", "gross_total": "8397.36", "extra_charges": "648.00",
+        "taxes": [{"tax_type": "VAT", "tax_amount": "549.36"},
+                  {"tax_type": "WITHHOLDING TAX", "tax_amount": "-235.44"}],
+        "line_items": [
+            {"description": "Rental 2 Units", "quantity": "12", "unit_price": "", "total": "7200.00"},
+            {"description": "MANAGEMENT FEE", "quantity": "1", "unit_price": "648.00", "total": "648.00"},
+        ],
+    }
+    out, records = reconcile_after_grounding(payable, _RENT_OCR)
+
+    assert {r["step"] for r in records} == {
+        "price_from_total_on_row", "charge_repeated_as_line", "withholding_not_invoiced"}
+    assert out["extra_charges"] == "" and len(out["taxes"]) == 1
