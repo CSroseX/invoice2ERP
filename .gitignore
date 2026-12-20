@@ -13,3 +13,6 @@ infra/*.tfstate.*
 infra/*.tfplan
 infra/web.zip
 infra/tfplan
+
+# local audit log written by process_document_file
+logs/

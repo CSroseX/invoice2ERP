@@ -167,7 +167,9 @@ def call_openrouter_api(ocr_text: str, filename: str = "") -> tuple[str, dict]:
         ],
         "response_format": {"type": "json_object"},
         "temperature": 0.1,
-        "max_tokens": 4096
+        "max_tokens": 4096,
+        # Only route to hosts that do not store or train on prompts.
+        "provider": {"data_collection": "deny"},
     }
 
     req = urllib.request.Request(

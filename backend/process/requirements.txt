@@ -1,0 +1,8 @@
+# Processing Lambda only (see backend/process/Dockerfile). CPU-only PyTorch comes from
+# the extra index given in the Dockerfile.
+PyMuPDF>=1.24.0
+Pillow>=10.0.0
+numpy>=1.26
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+easyocr>=1.7.2

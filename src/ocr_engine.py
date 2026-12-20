@@ -52,9 +52,17 @@ def _get_ocr():
 # Core: PDF → pages of OCR fragments
 # ---------------------------------------------------------------------------
 
-def render_page_to_image(page: fitz.Page, dpi: int = 300) -> np.ndarray:
-    """Render a single PyMuPDF page to a numpy RGB array at the given DPI."""
+# Longest side of a rendered page, in pixels: an A4 page at 300 DPI. Larger pages (posters,
+# photos placed on oversized pages) are rendered smaller, so OCR memory stays bounded.
+MAX_RENDER_SIDE = 3508
+
+
+def render_page_to_image(page: fitz.Page, dpi: int = 300, max_side: int = MAX_RENDER_SIDE) -> np.ndarray:
+    """Render a single PyMuPDF page to a numpy RGB array at the given DPI, capped at max_side pixels."""
     zoom = dpi / 72.0  # PyMuPDF default is 72 DPI
+    longest = max(page.rect.width, page.rect.height) * zoom
+    if max_side and longest > max_side:
+        zoom *= max_side / longest
     matrix = fitz.Matrix(zoom, zoom)
     pixmap = page.get_pixmap(matrix=matrix, alpha=False)
 
@@ -146,20 +154,17 @@ def extract_pages(pdf_path: str, dpi: int = 300) -> list[list[dict]]:
         raise FileNotFoundError(f"PDF not found: {pdf_path}")
 
     doc = fitz.open(pdf_path)
-    all_pages = []
+    try:
+        return [page_fragments(doc[i], dpi=dpi) for i in range(len(doc))]
+    finally:
+        doc.close()
 
-    for page_num in range(len(doc)):
-        page = doc[page_num]
-        if is_digital_vector_page(page):
-            native_frags = extract_native_text(page)
-            all_pages.append(native_frags)
-        else:
-            img_array = render_page_to_image(page, dpi=dpi)
-            fragments = ocr_image(img_array)
-            all_pages.append(fragments)
 
-    doc.close()
-    return all_pages
+def page_fragments(page: fitz.Page, dpi: int = 300) -> list[dict]:
+    """Text fragments of one page: native vector text if present, otherwise OCR."""
+    if is_digital_vector_page(page):
+        return extract_native_text(page)
+    return ocr_image(render_page_to_image(page, dpi=dpi))
 
 
 # ---------------------------------------------------------------------------

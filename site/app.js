@@ -103,7 +103,16 @@ async function openInvoice(id) {
   try { d = await api("/api/invoices/" + encodeURIComponent(id)); }
   catch { detailEl.replaceChildren(h("p", { class: "empty" }, "Could not load this invoice.")); return; }
   if (current !== id) return;
+  detailEl.replaceChildren(...renderDetail(d, {
+    pdfSrc: `/documents/${encodeURIComponent(d.file)}.pdf`, title: `Invoice ${d.file}`,
+    getExport: (erp) => api(`/api/invoices/${encodeURIComponent(id)}/export/${erp}`),
+    stillShown: () => current === id, name: id,
+  }));
+}
 
+// Banner + PDF + record/export tabs for one record. Used by the explorer and the demo page.
+// opts: pdfSrc, title, getExport(erp) -> Promise<export>, stillShown() -> bool, name (file names)
+function renderDetail(d, opts) {
   const p = d.payable;
   const cur = p.currency || "";
   const st = STATUS[d.status] || STATUS.mismatch;
@@ -120,7 +129,7 @@ async function openInvoice(id) {
   const banner = h("div", { class: "banner " + d.status + "-b" }, h("span", { class: "dot " + d.status }), h("span", {}, h("b", {}, st.label + ". "), detail));
 
   const pdf = h("div", { class: "pdf" },
-    h("iframe", { src: `/documents/${encodeURIComponent(d.file)}.pdf#toolbar=0&navpanes=0`, title: `Invoice ${d.file}` }));
+    h("iframe", { src: `${opts.pdfSrc}#toolbar=0&navpanes=0`, title: opts.title }));
 
   const record = h("div", { class: "tab-body" },
     h("h4", {}, "Supplier"),
@@ -144,7 +153,7 @@ async function openInvoice(id) {
       : h("p", { class: "empty", style: "padding:0" }, "No line items were found on the document.")
   );
 
-  const exp = exportPanel(id);
+  const exp = exportPanel(opts);
   exp.hidden = true;
   const tabs = h("div", { class: "chips tabs", role: "group", "aria-label": "View" });
   const showTab = (which) => {
@@ -154,10 +163,10 @@ async function openInvoice(id) {
       ...[["record", "Extracted record"], ["export", "Export to ERP"]].map(([k, label]) =>
         h("button", { class: "chip", type: "button", "aria-pressed": String(which === k), onclick: () => showTab(k) }, label)));
   };
-  showTab("record");
+  showTab(opts.tab === "export" ? "export" : "record");
   const form = h("div", { class: "form" }, tabs, record, exp);
 
-  detailEl.replaceChildren(banner, h("div", { class: "split" }, pdf, form));
+  return [banner, h("div", { class: "split" }, pdf, form)];
 }
 
 // ---- ERP export: the same record in each ERP's import format ----
@@ -170,7 +179,7 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function exportPanel(id) {
+function exportPanel({ getExport, stillShown = () => true, name = "invoice", erp: openErp = null }) {
   let active = null;
   const chips = h("div", { class: "chips export-chips", role: "group", "aria-label": "ERP format" });
   const meta = h("p", { class: "export-meta" });
@@ -188,9 +197,9 @@ function exportPanel(id) {
     active = erp; renderChips();
     meta.textContent = "Building…"; setup.textContent = ""; actions.replaceChildren(); out.hidden = true;
     let d;
-    try { d = await api(`/api/invoices/${encodeURIComponent(id)}/export/${erp}`); }
+    try { d = await getExport(erp); }
     catch { meta.textContent = "This export could not be built right now."; return; }
-    if (active !== erp || current !== id) return;
+    if (active !== erp || !stillShown()) return;
     const text = JSON.stringify(d.payload, null, 2);
     const label = ERP_FORMATS.find(([k]) => k === erp)[1];
     meta.textContent = `${label} · ${d.record_type} · adds up to ${d.booked_gross}`;
@@ -200,12 +209,13 @@ function exportPanel(id) {
     const copy = h("button", { class: "btn btn-small", type: "button" }, "Copy");
     copy.addEventListener("click", () => navigator.clipboard.writeText(text).then(() => { copy.textContent = "Copied"; }));
     actions.replaceChildren(copy,
-      h("button", { class: "btn btn-small", type: "button", onclick: () => download(`${id}-${erp}.json`, text) }, "Download"));
+      h("button", { class: "btn btn-small", type: "button", onclick: () => download(`${name}-${erp}.json`, text) }, "Download"));
     out.textContent = text;
     out.hidden = false;
   }
 
   renderChips();
+  if (openErp) show(openErp);
   return h("div", { class: "tab-body" },
     h("h4", {}, "Export to your ERP"),
     h("p", { class: "export-sub" }, "One extracted record, written in the format each ERP imports. It uses the record as extracted; edits in the other tab aren't included yet."),

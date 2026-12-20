@@ -12,21 +12,9 @@ import boto3
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from erp import erp_book, num  # noqa: E402  (oracle, read only)
+from src.erp_export import book_status  # noqa: E402  (uses the erp.py oracle read-only)
 
 EXCLUDE = {"INV-34", "INV-35"}
-
-
-def check(p):
-    """Return (status, booked_gross). status: balanced | mismatch | no_total."""
-    try:
-        booked = erp_book(p)["will_book_gross"]
-    except Exception:
-        return "mismatch", ""
-    if str(p.get("gross_total", "")).strip() == "":
-        return "no_total", f"{booked:.2f}"
-    ok = abs(booked - num(p.get("gross_total"))) < 0.05
-    return ("balanced" if ok else "mismatch"), f"{booked:.2f}"
 
 
 def main():
@@ -46,7 +34,7 @@ def main():
                 continue
             doc = json.loads(f.read_text(encoding="utf-8"))
             for i, p in enumerate(doc.get("payables", [])):
-                status, booked = check(p)
+                status, booked = book_status(p)
                 batch.put_item(Item={
                     "id": f"{f.stem}-{i + 1}",
                     "file": f.stem,

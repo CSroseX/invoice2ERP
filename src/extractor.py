@@ -179,41 +179,7 @@ def process_document_file(pdf_or_txt_path: str | Path) -> dict:
         full_ocr_text = path.read_text(encoding="utf-8", errors="ignore")
         file_name = path.stem + ".pdf"
 
-    subdoc_texts = segment_document_text(full_ocr_text)
-
-    payables = []
-    declined = []
-    failed = []
-    segments = []
-
-    for idx, seg_text in enumerate(subdoc_texts, 1):
-        seg_file_label = f"{file_name}#subdoc{idx}" if len(subdoc_texts) > 1 else file_name
-        class_res = classify_document_text(seg_text, filename=seg_file_label)
-        seg_audit = {"segment": idx, "doc_type": class_res.doc_type}
-
-        if class_res.is_payable:
-            try:
-                payable = extract_payable_from_text(seg_text, filename=seg_file_label, audit=seg_audit)
-                if class_res.doc_type == "CREDIT_MEMO":
-                    payable["invoice_type"] = "CREDIT_MEMO"
-                payables.append(payable)
-                seg_audit.update(outcome="payable", erp_pass=_erp_pass(payable))
-            except Exception as e:
-                print(f"Error extracting payable from {seg_file_label}: {e}", file=sys.stderr)
-                # Error type only: provider error messages can echo request content.
-                error_type = type(e.__cause__ or e).__name__
-                failed.append({
-                    "segment": idx,
-                    "doc_type": class_res.doc_type,
-                    "error_type": error_type,
-                    "reason": f"Extraction failed ({error_type}); see the processing log for details",
-                })
-                seg_audit.update(outcome="failed", error_type=error_type)
-        else:
-            declined.append({"doc_type": class_res.doc_type, "reason": "; ".join(class_res.reasons)})
-            seg_audit.update(outcome="declined")
-        segments.append(seg_audit)
-
+    result, segments = process_text(full_ocr_text, file_name)
     outcomes = [s["outcome"] for s in segments]
     get_audit_logger("invoice2erp.audit").info(
         "document processed: %s payables=%d declined=%d failed=%d",
@@ -229,13 +195,63 @@ def process_document_file(pdf_or_txt_path: str | Path) -> dict:
             },
         },
     )
+    return result
+
+
+def process_text(full_ocr_text: str, file_name: str) -> tuple[dict, list[dict]]:
+    """Segment, classify and extract one document's text. Writes nothing.
+
+    Returns the per-file payload and one metadata-only audit dict per segment.
+    """
+    subdoc_texts = segment_document_text(full_ocr_text)
+
+    payables = []
+    declined = []
+    failed = []
+    segments = []
+
+    for idx, seg_text in enumerate(subdoc_texts, 1):
+        seg_file_label = f"{file_name}#subdoc{idx}" if len(subdoc_texts) > 1 else file_name
+        outcome, item, seg_audit = process_segment(seg_text, seg_file_label, idx)
+        {"payable": payables, "declined": declined, "failed": failed}[outcome].append(item)
+        segments.append(seg_audit)
 
     return {
         "file": file_name,
         "payables": payables,
         "declined": declined,
         "failed": failed,
-    }
+    }, segments
+
+
+def process_segment(seg_text: str, seg_file_label: str, idx: int) -> tuple[str, dict, dict]:
+    """Classify one sub-document and extract it if it is a payable. Writes nothing.
+
+    Returns (outcome, item, seg_audit): outcome is "payable", "declined" or "failed"; item is
+    the payable, the declined entry or the failed entry; seg_audit is metadata only.
+    """
+    class_res = classify_document_text(seg_text, filename=seg_file_label)
+    seg_audit = {"segment": idx, "doc_type": class_res.doc_type}
+    if not class_res.is_payable:
+        seg_audit.update(outcome="declined")
+        return "declined", {"doc_type": class_res.doc_type, "reason": "; ".join(class_res.reasons)}, seg_audit
+    try:
+        payable = extract_payable_from_text(seg_text, filename=seg_file_label, audit=seg_audit)
+        if class_res.doc_type == "CREDIT_MEMO":
+            payable["invoice_type"] = "CREDIT_MEMO"
+        seg_audit.update(outcome="payable", erp_pass=_erp_pass(payable))
+        return "payable", payable, seg_audit
+    except Exception as e:
+        print(f"Error extracting payable from {seg_file_label}: {e}", file=sys.stderr)
+        # Error type only: provider error messages can echo request content.
+        error_type = type(e.__cause__ or e).__name__
+        seg_audit.update(outcome="failed", error_type=error_type)
+        return "failed", {
+            "segment": idx,
+            "doc_type": class_res.doc_type,
+            "error_type": error_type,
+            "reason": f"Extraction failed ({error_type}); see the processing log for details",
+        }, seg_audit
 
 
 if __name__ == "__main__":

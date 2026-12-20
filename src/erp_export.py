@@ -30,6 +30,21 @@ from erp import _line_base, erp_book, num, round2
 
 ERPS = ("sap", "netsuite", "dynamics")
 
+
+def book_status(p: dict) -> tuple[str, str]:
+    """(status, booked_gross) for a payable. status: balanced | mismatch | no_total.
+
+    A blank printed gross is no_total, not a pass.
+    """
+    try:
+        booked = erp_book(p)["will_book_gross"]
+    except Exception:
+        return "mismatch", ""
+    if str(p.get("gross_total", "")).strip() == "":
+        return "no_total", f"{booked:.2f}"
+    ok = abs(booked - num(p.get("gross_total"))) < 0.05
+    return ("balanced" if ok else "mismatch"), f"{booked:.2f}"
+
 _CHARGES = (
     ("freight_charges", "Freight"),
     ("insurance_charges", "Insurance"),

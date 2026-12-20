@@ -114,6 +114,16 @@ terraform -chdir=infra output -raw site_url
 
 No tests cover `site/`, `backend/web/` or `infra/`.
 
+## Live demo (upload an invoice)
+
+`site/demo.html` + `site/demo.js` let a visitor run one PDF through the pipeline: choose → check (PDF.js preview in the browser) → read (8 step blocks fed by streamed events) → result (reuses `renderDetail` from `app.js`).
+
+- `src/demo.py` processes one PDF in memory and writes nothing. `stream_pdf()` yields NDJSON-ready events (`{"type": "step", ...}` per stage, then one `{"type": "result", ...}`); `meta` collects metadata only for logging. Limits: 4 MB, 5 pages. `invoice_gate()` turns away anything that page 1 doesn't show as an invoice or credit memo, before any LLM call. Optional `page_texts` / `segment_fn` arguments replace page reading and `process_segment`.
+- `backend/process/` is the processing Lambda as a container image: `server.py` (stdlib HTTP server, run by the AWS Lambda Web Adapter in response-streaming mode) checks a Cloudflare Turnstile token, allows one document at a time, and streams `stream_pdf` events. Secrets come from SSM parameters named by `OPENROUTER_KEY_PARAM` and `TURNSTILE_SECRET_PARAM`. Locally: `TURNSTILE_SECRET` and `LOCAL_CORS_ORIGIN` env vars, `PYTHONPATH=. python backend/process/server.py` (port 8080).
+- `infra/demo.tf`: ECR repo, the image Lambda with a Function URL (`RESPONSE_STREAM`, CORS limited to the site), its IAM role, and `config.js` (API URL + Turnstile site key) written to the site bucket. Build and push the image with `bash tools/push_process_image.sh`, then `terraform -chdir=infra apply`.
+- Sample replays: `python tools/build_demo_replays.py` writes `site/replays/<stem>.json` (the events for each sample PDF, built from `parsed_files/` and `output/` without OCR or LLM calls) and `site/replays/index.json` (SHA-256 → stem). The page replays these, paced block by block, when the chosen file is byte-identical to a sample; nothing is sent to the server. Rerun it after regenerating `output/`.
+- Tests: `tests/test_demo.py` (LLM stubbed). The live golden test in `tests/test_accuracy.py` runs whenever an LLM key is configured; deselect it for a quick offline run.
+
 ## Tools & Measurements
 
 - `tools/load_invoices.py`: see "Pitch site and AWS deployment" above.
