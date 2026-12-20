@@ -6,6 +6,7 @@ from src.reconciler import (
     dedupe_charges_against_header_tax,
     detect_self_consistency_gap,
     drop_tax_inside_prices,
+    drop_unbilled_charges,
     reconcile_line_items,
     reconcile_payable,
 )
@@ -167,3 +168,46 @@ def test_tax_kept_when_neither_reading_books_the_gross():
     out, records = drop_tax_inside_prices(_inclusive(gross_total="999.00"))
 
     assert records == [] and out["line_items"][0]["tax_rate"] == "23.00"
+
+
+def _charged(**overrides):
+    # Two lines foot to subtotal == gross; the model added charges that are not billed.
+    base = {
+        "subtotal": "37767.32", "total_tax_amount": "0.00", "gross_total": "37767.32",
+        "taxes": [],
+        "line_items": [{"quantity": "1", "unit_price": "31889.09"}, {"quantity": "1", "unit_price": "5878.23"}],
+        "excise_duties": "31889.09", "freight_charges": "6875.00", "extra_charges": "40.00",
+    }
+    base.update(overrides)
+    return base
+
+
+def test_unbilled_charges_are_blanked():
+    out, records = drop_unbilled_charges(_charged())
+
+    assert {r["field"] for r in records} == {"excise_duties", "freight_charges", "extra_charges"}
+    assert out["excise_duties"] == out["freight_charges"] == out["extra_charges"] == ""
+
+
+def test_only_the_unbilled_charge_is_blanked():
+    # A real 50.00 freight is in the subtotal and gross; the 40.00 extra charge is not.
+    out, records = drop_unbilled_charges(_charged(
+        subtotal="37817.32", gross_total="37817.32", excise_duties="", freight_charges="50.00"))
+
+    assert [r["field"] for r in records] == ["extra_charges"]
+    assert out["freight_charges"] == "50.00"
+
+
+def test_charges_kept_when_header_does_not_foot():
+    out, records = drop_unbilled_charges(_charged(subtotal="30000.00"))
+
+    assert records == [] and out["freight_charges"] == "6875.00"
+
+
+def test_charges_kept_when_payable_already_books_the_gross():
+    lines = [{"quantity": "1", "unit_price": "100.00"}]
+    payable = _charged(subtotal="110.00", gross_total="110.00", line_items=lines,
+                       excise_duties="", extra_charges="", freight_charges="10.00")
+    out, records = drop_unbilled_charges(payable)
+
+    assert records == [] and out is payable

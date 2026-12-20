@@ -160,6 +160,35 @@ def dedupe_charges_against_header_tax(payable: dict) -> tuple[dict, list[dict]]:
     return reconciled, warnings
 
 
+def drop_unbilled_charges(payable: dict) -> tuple[dict, list[dict]]:
+    """Blank header charge fields that the document's own totals show are not billed.
+
+    The model sometimes fills freight/insurance/extra/excise from text that is not part of
+    the bill: an attached customs declaration, late-payment small print, or a line item it
+    already extracted. When the printed subtotal + tax equals the printed gross, the gross
+    has no room for a separate charge. A charge is blanked only if the payable then books the
+    printed gross and did not before. No number is invented; printed charges are only removed.
+    """
+    if not _document_self_consistent(payable):
+        return payable, []
+    printed_gross = num(payable.get("gross_total"))
+    present = [f for f in _CHARGE_FIELDS if num(payable.get(f)) != 0]
+    if not present or abs(erp_book(payable)["will_book_gross"] - printed_gross) < _TOLERANCE:
+        return payable, []
+
+    candidates = [present] + [[f] for f in present] if len(present) > 1 else [present]
+    for fields in candidates:
+        trial = {**payable, **{f: "" for f in fields}}
+        if abs(erp_book(trial)["will_book_gross"] - printed_gross) < _TOLERANCE:
+            return trial, [{
+                "field": f,
+                "value": payable.get(f),
+                "reason": "printed subtotal + tax equals the printed gross, and the payable books "
+                          "that gross only without this charge",
+            } for f in fields]
+    return payable, []
+
+
 def _without_taxes(payable: dict) -> dict:
     """The payable with every header and line tax removed (amounts and rates)."""
     stripped = dict(payable)
@@ -244,6 +273,10 @@ def reconcile_payable(payable: dict) -> tuple[dict, dict[str, Any]]:
     payable, charge_warnings = dedupe_charges_against_header_tax(payable)
     if charge_warnings:
         audit["charge_dedup_warnings"] = charge_warnings
+
+    payable, unbilled = drop_unbilled_charges(payable)
+    if unbilled:
+        audit["unbilled_charges"] = unbilled
 
     payable, inclusive = drop_tax_inside_prices(payable)
     if inclusive:
