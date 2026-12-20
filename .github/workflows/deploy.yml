@@ -1,0 +1,107 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rebuild_demo_image:
+        description: "Force rebuild and push of the demo processing container image"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+      # Unit tests run offline; the live golden-file test skips itself without an LLM key.
+      - name: Run tests
+        run: python -m pytest tests -v
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-southeast-2
+      TF_VAR_aws_profile: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if demo container image needs rebuilding
+        id: demo_changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          FORCE_REBUILD: ${{ inputs.rebuild_demo_image || false }}
+        run: |
+          if [ "$FORCE_REBUILD" = "true" ]; then
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" != "push" ] || [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "rebuild=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- backend/process erp.py src master_data)
+          if [ -n "$CHANGED" ]; then
+            echo "Demo image inputs changed:"
+            echo "$CHANGED"
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No demo image inputs changed; skipping container rebuild."
+            echo "rebuild=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      - name: Terraform init
+        run: terraform -chdir=infra init -input=false
+
+      - name: Log in to Amazon ECR
+        if: steps.demo_changes.outputs.rebuild == 'true'
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push demo processing image
+        if: steps.demo_changes.outputs.rebuild == 'true'
+        run: |
+          REPO="$(terraform -chdir=infra output -raw process_repository_url)"
+          docker build --provenance=false --platform linux/amd64 -f backend/process/Dockerfile -t "$REPO:latest" .
+          docker push "$REPO:latest"
+
+      - name: Terraform apply
+        run: terraform -chdir=infra apply -auto-approve -input=false
