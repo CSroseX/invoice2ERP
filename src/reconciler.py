@@ -51,16 +51,31 @@ def _document_self_consistent(payable: dict) -> bool:
     return abs((s + t) - g) < _TOLERANCE
 
 
+def _quantity_from_total(price: float, total: float) -> int | None:
+    """The whole-number quantity that turns a printed unit price into a printed line total
+    to the cent (19 585.68 / 4 896.42 = 4), or None."""
+    if price <= 0 or total <= 0:
+        return None
+    q = round(total / price)
+    if q >= 1 and abs(total / price - q) < 1e-6 and abs(round2(q * price) - total) <= 0.005:
+        return q
+    return None
+
+
 def reconcile_line_items(payable: dict) -> tuple[dict, list[dict]]:
-    """Rewrite unit_price where quantity x unit_price disagrees with the document's own
-    printed line total, but only on payables whose header arithmetic corroborates the gap.
+    """Repair a line whose quantity x unit_price disagrees with its own printed line total.
+
+    First choice: when the printed total divided by the printed unit price is a whole number,
+    the quantity is what was lost or misread (OCR often drops a quantity column), so the
+    quantity is set. This happens when the line's quantity is missing, or on payables whose
+    header arithmetic corroborates the gap. Otherwise, on corroborated payables only, the unit
+    price is rewritten to total / quantity (prices printed rounded for display).
 
     Returns (payable_with_reconciliations, reconciliation_records). Each record documents
-    the line index, before/after unit_price, and the trigger, so no value changes silently.
+    the line index, before/after value, and the trigger, so no value changes silently.
     """
     records: list[dict] = []
-    if not _document_self_consistent(payable):
-        return payable, records
+    corroborated = _document_self_consistent(payable)
 
     line_items = payable.get("line_items")
     if not isinstance(line_items, list):
@@ -75,7 +90,7 @@ def reconcile_line_items(payable: dict) -> tuple[dict, list[dict]]:
 
         printed_total = str(li.get("total") or "").strip()
         qty = num(li.get("quantity"))
-        if not printed_total or qty == 0:
+        if not printed_total:
             new_lines.append(li)
             continue
 
@@ -88,6 +103,26 @@ def reconcile_line_items(payable: dict) -> tuple[dict, list[dict]]:
         current_price = num(li.get("unit_price"))
         recomputed = round2(qty * current_price)
         if abs(recomputed - printed_total_val) <= _LINE_TOLERANCE:
+            new_lines.append(li)
+            continue
+
+        whole_qty = _quantity_from_total(current_price, printed_total_val)
+        if whole_qty is not None and whole_qty != qty and (qty == 0 or corroborated):
+            new_li = {**li, "quantity": f"{whole_qty}.00"}
+            new_lines.append(new_li)
+            records.append({
+                "line_index": idx,
+                "field": "quantity",
+                "before": li.get("quantity"),
+                "after": new_li["quantity"],
+                "trigger": (
+                    f"printed line total {printed_total_val} / printed unit price {current_price} "
+                    f"= {whole_qty} exactly"
+                ),
+            })
+            continue
+
+        if not corroborated or qty == 0:
             new_lines.append(li)
             continue
 

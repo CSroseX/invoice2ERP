@@ -317,3 +317,27 @@ def test_percentage_not_applied_again_on_discount_line():
     assert out["line_items"][0]["discount_percentage"] == ""
     assert out["line_items"][1]["discount_percentage"] == "5.00"  # positive line: left alone
     assert [r["line_index"] for r in records] == [0]
+
+
+def test_lost_quantity_restored_from_printed_total_and_price():
+    # OCR lost the quantity column: 4 x 4896.42 = 19585.68. Header foots.
+    payable = _payable(subtotal="19585.68", total_tax_amount="0.00", gross_total="19585.68",
+                       line_items=[{"quantity": "1", "unit_price": "4896.42", "total": "19585.68"}])
+    out, records = reconcile_line_items(payable)
+
+    assert out["line_items"][0]["quantity"] == "4.00"
+    assert out["line_items"][0]["unit_price"] == "4896.42"  # printed price kept
+    assert records[0]["field"] == "quantity"
+
+
+def test_blank_quantity_restored_without_header_corroboration():
+    payable = _payable(subtotal="", line_items=[{"quantity": "", "unit_price": "8.18", "total": "4499.00"}])
+    out, records = reconcile_line_items(payable)
+
+    assert out["line_items"][0]["quantity"] == "550.00"
+
+
+def test_price_still_rewritten_when_ratio_is_not_whole():
+    out, records = reconcile_line_items(_payable())  # 100.00 / 14.29 is not a whole number
+
+    assert records[0]["field"] == "unit_price"
