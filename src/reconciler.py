@@ -51,6 +51,21 @@ def _document_self_consistent(payable: dict) -> bool:
     return abs((s + t) - g) < _TOLERANCE
 
 
+def _line_totals_cover_subtotal(payable: dict) -> bool:
+    """Gate 2: do the printed line totals add up to the printed subtotal? Without it a header
+    that foots says nothing about the lines: a summary table read as line items (lines 320.87
+    against a 223.98 subtotal) would have its printed prices rewritten."""
+    lines = [li for li in payable.get("line_items") or [] if isinstance(li, dict)]
+    totals = [str(li.get("total") or "").strip() for li in lines]
+    if not any(totals):
+        return False
+    # A line without a printed total may only be one that carries no amount.
+    if any(not t and num(li.get("quantity")) * num(li.get("unit_price")) != 0
+           for li, t in zip(lines, totals)):
+        return False
+    return abs(sum(num(t) for t in totals) - num(payable.get("subtotal"))) < _TOLERANCE
+
+
 def _quantity_from_total(price: float, total: float) -> int | None:
     """The whole-number quantity that turns a printed unit price into a printed line total
     to the cent (19 585.68 / 4 896.42 = 4), or None."""
@@ -75,7 +90,7 @@ def reconcile_line_items(payable: dict) -> tuple[dict, list[dict]]:
     the line index, before/after value, and the trigger, so no value changes silently.
     """
     records: list[dict] = []
-    corroborated = _document_self_consistent(payable)
+    corroborated = _document_self_consistent(payable) and _line_totals_cover_subtotal(payable)
 
     line_items = payable.get("line_items")
     if not isinstance(line_items, list):

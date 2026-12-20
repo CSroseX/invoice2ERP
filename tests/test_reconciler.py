@@ -341,3 +341,15 @@ def test_price_still_rewritten_when_ratio_is_not_whole():
     out, records = reconcile_line_items(_payable())  # 100.00 / 14.29 is not a whole number
 
     assert records[0]["field"] == "unit_price"
+
+
+def test_no_rewrite_when_line_totals_do_not_cover_subtotal():
+    # Header foots, but the lines are a summary table read as items (sum 254.51 != 223.98).
+    payable = _payable(subtotal="223.98", total_tax_amount="30.54", gross_total="254.52", line_items=[
+        {"quantity": "4", "unit_price": "65.26", "total": "96.73"},
+        {"quantity": "3", "unit_price": "38.00", "total": "157.78"},
+    ])
+    out, records = reconcile_line_items(payable)
+
+    assert records == []
+    assert out["line_items"][0]["unit_price"] == "65.26"
