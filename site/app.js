@@ -21,7 +21,13 @@ const STATUS = {
   balanced: { label: "Balanced", note: "The recomputed total matches the printed total." },
   mismatch: { label: "Needs a look", note: "The recomputed total does not match the printed total." },
   no_total: { label: "No printed total", note: "The document shows no gross total to check against." },
+  review: { label: "To confirm", note: "The total matches, but the record is flagged for a person to confirm." },
 };
+
+// A record needs a person when its total doesn't match, none is printed, or the pipeline
+// flagged it for review (for example a total that only matches after a repair).
+const needsPerson = (i) => i.status !== "balanced" || Boolean(i.needs_review);
+const viewStatus = (i) => (i.status === "balanced" && i.needs_review ? "review" : i.status);
 
 let invoices = [];
 let filter = "all";
@@ -43,12 +49,16 @@ function money(v, cur) {
 }
 
 function renderStats() {
-  const n = (s) => invoices.filter((i) => i.status === s).length;
+  const flagged = invoices.filter(needsPerson).length;
   statsEl.replaceChildren(
     h("span", { class: "pill" }, h("b", {}, String(invoices.length)), "invoices"),
-    h("span", { class: "pill" }, h("b", {}, String(n("balanced"))), "balanced"),
-    h("span", { class: "pill" }, h("b", {}, String(n("mismatch") + n("no_total"))), "flagged for a person")
+    h("span", { class: "pill" }, h("b", {}, String(invoices.length - flagged)), "balanced"),
+    h("span", { class: "pill" }, h("b", {}, String(flagged)), "flagged for a person")
   );
+  const set = (key, v) => document.querySelectorAll(`[data-stat="${key}"]`).forEach((el) => { el.textContent = String(v); });
+  set("total", invoices.length);
+  set("balanced", invoices.length - flagged);
+  set("flagged", flagged);
 }
 
 function renderChips() {
@@ -63,13 +73,13 @@ function renderChips() {
 
 function renderList() {
   const shown = invoices.filter((i) =>
-    filter === "all" ? true : filter === "balanced" ? i.status === "balanced" : i.status !== "balanced");
+    filter === "all" ? true : filter === "balanced" ? !needsPerson(i) : needsPerson(i));
   if (!shown.length) { listEl.replaceChildren(h("li", { class: "empty" }, "Nothing here.")); return; }
   listEl.replaceChildren(
     ...shown.map((i, n) =>
       h("li", { style: `--i:${Math.min(n, 14)}` },
         h("button", { class: "row", type: "button", "aria-current": String(current === i.id), onclick: () => openInvoice(i.id) },
-          h("span", { class: "dot " + i.status, title: STATUS[i.status]?.label }),
+          h("span", { class: "dot " + viewStatus(i), title: STATUS[viewStatus(i)]?.label }),
           h("span", {},
             h("span", { class: "t" }, i.supplier_name || "Unknown supplier"),
             h("span", { class: "s" }, `${i.file} · ${i.invoice_number || "no number"}`)),
@@ -115,7 +125,8 @@ async function openInvoice(id) {
 function renderDetail(d, opts) {
   const p = d.payable;
   const cur = p.currency || "";
-  const st = STATUS[d.status] || STATUS.mismatch;
+  const status = viewStatus(d);
+  const st = STATUS[status] || STATUS.mismatch;
   const lines = p.line_items || [];
   const lineTax = lines.some((l) => parseFloat(l.tax_amount) > 0);
   const empty = (v) => v == null || String(v).trim() === "";
@@ -124,9 +135,10 @@ function renderDetail(d, opts) {
     balanced: `Recomputed total ${d.booked_gross} ${cur} matches the printed ${p.gross_total}.`,
     mismatch: `Recomputed total ${d.booked_gross || "?"} ${cur} vs printed ${p.gross_total || "none"}. A person should check this one.`,
     no_total: `Recomputed total ${d.booked_gross} ${cur}. No printed total to compare.`,
-  }[d.status] || st.note;
+    review: `Recomputed total ${d.booked_gross} ${cur} matches the printed ${p.gross_total}. Flagged for a person to confirm before booking.`,
+  }[status] || st.note;
 
-  const banner = h("div", { class: "banner " + d.status + "-b" }, h("span", { class: "dot " + d.status }), h("span", {}, h("b", {}, st.label + ". "), detail));
+  const banner = h("div", { class: "banner " + status + "-b" }, h("span", { class: "dot " + status }), h("span", {}, h("b", {}, st.label + ". "), detail));
 
   const pdf = h("div", { class: "pdf" },
     h("iframe", { src: `${opts.pdfSrc}#toolbar=0&navpanes=0`, title: opts.title }));

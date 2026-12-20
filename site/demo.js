@@ -393,7 +393,8 @@ async function show(ev) {
         no_total: [`No printed total to compare. Recomputed ${ev.booked}${cur}.`, "warn"],
       }[ev.status] || ["Checked.", ""];
       addSub("total", of(ev.index, text), kind);
-      blk.total.flagged = blk.total.flagged || ev.status !== "balanced";
+      if (ev.status === "balanced" && ev.review) addSub("total", of(ev.index, "Flagged for a person to confirm before booking."), "warn");
+      blk.total.flagged = blk.total.flagged || ev.status !== "balanced" || Boolean(ev.review);
       if (lastOne) await complete("total", blk.total.flagged ? "flag" : "done", "");
       break;
     }
@@ -436,9 +437,9 @@ async function finish(ev) {
   if (ev.ok) {
     if (!demo.replay) $("run-timer").textContent = `Done in ${Math.round((Date.now() - runStarted) / 1000)}s`;
     await sleep(400);
-    const n = ev.records.length, flagged = ev.records.filter((r) => r.status !== "balanced").length;
+    const n = ev.records.length, flagged = ev.records.filter((r) => r.status !== "balanced" || r.needs_review).length;
     const msg = !flagged ? (n === 1 ? "Your invoice is ready. The total balances." : `${n} invoices are ready. Every total balances.`)
-      : n === 1 ? "Read, but the total doesn't check out, so it is flagged for a person before booking."
+      : n === 1 ? "Read, and flagged for a person to check before booking."
       : `${n} invoices read. ${flagged} flagged for a person before booking.`;
     const erpRow = [h("span", {}, "Open the ERP file:"),
       ...Object.entries(ERP_NAMES).map(([erp, label]) => h("button", { class: "btn btn-small", type: "button",

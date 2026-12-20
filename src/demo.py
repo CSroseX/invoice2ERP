@@ -204,7 +204,8 @@ def stream_pdf(data: bytes, file_name: str = "upload.pdf", meta: dict | None = N
                **({"saved": True} if audit.get("saved") else {})}
         rec = _record(item, len(records) + 1)
         yield {"type": "step", "step": "total", "status": rec["status"], "index": idx,
-               "booked": rec["booked_gross"], "printed": rec["gross_total"], "currency": rec["currency"]}
+               "booked": rec["booked_gross"], "printed": rec["gross_total"], "currency": rec["currency"],
+               "review": rec["needs_review"]}
         yield {"type": "step", "step": "export", "status": "done", "index": idx,
                "erps": [[erp, rec["exports"][erp]["record_type"]] for erp in ERPS]}
         records.append(rec)
