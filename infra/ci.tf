@@ -183,6 +183,11 @@ data "aws_iam_policy_document" "github_deploy" {
     actions   = ["kms:ListAliases"]
     resources = ["*"]
   }
+  statement {
+    sid       = "KmsDescribeSsmKey"
+    actions   = ["kms:DescribeKey"]
+    resources = [data.aws_kms_alias.ssm.target_key_arn]
+  }
 
   # Read-only IAM refresh for the existing roles and OIDC provider.
   # No IAM write/policy-mutation permissions are granted to CI.
