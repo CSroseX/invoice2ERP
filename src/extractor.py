@@ -31,6 +31,7 @@ from src.extraction.postprocessing import (
     apply_currency_stripping,
     apply_fix3_and_fix4_postprocessing,
     apply_locale_decimal_parsing,
+    apply_printed_line_discounts,
     deduplicate_tax_placement,
     repair_json_string,
     verify_structural_integrity,
@@ -41,7 +42,7 @@ from src.grounding import verify_payable_grounding
 from src.logging_config import configure_console_logging, get_audit_logger
 from src.master_matcher import MasterDataMatcher
 from src.ocr_engine import extract_text
-from src.reconciler import reconcile_payable
+from src.reconciler import reconcile_after_grounding, reconcile_payable
 from src.segmenter import segment_document_text
 
 load_dotenv(override=True)
@@ -122,9 +123,13 @@ def extract_payable_from_text(
             payable_data = apply_currency_stripping(payable_data)
             payable_data = apply_locale_decimal_parsing(payable_data)
             payable_data = apply_fix3_and_fix4_postprocessing(payable_data, ocr_text)
+            payable_data = apply_printed_line_discounts(payable_data, ocr_text)
             payable_data = deduplicate_tax_placement(payable_data)
-            payable_data, reconciliation_audit = reconcile_payable(payable_data)
+            payable_data, reconciliation_audit = reconcile_payable(payable_data, ocr_text)
             grounded_payable, grounding_warnings = verify_payable_grounding(payable_data, ocr_text, reconciliation_audit)
+            grounded_payable, second_pass = reconcile_after_grounding(grounded_payable, ocr_text)
+            if second_pass:
+                reconciliation_audit["after_grounding"] = second_pass
             verify_structural_integrity(grounded_payable)
             audit.update(
                 grounding_warnings=len(grounding_warnings),
@@ -133,14 +138,17 @@ def extract_payable_from_text(
             )
             if reconciliation_audit:
                 grounded_payable["__reconciliation__"] = reconciliation_audit
+            review_reasons = []
             if json_repaired:
-                grounded_payable["__review__"] = {
-                    "needed": True,
-                    "reasons": [
-                        f"llm_response_truncated: repaired JSON after {len(providers_tried)} "
-                        f"provider{'s' if len(providers_tried) != 1 else ''}"
-                    ],
-                }
+                review_reasons.append(
+                    f"llm_response_truncated: repaired JSON after {len(providers_tried)} "
+                    f"provider{'s' if len(providers_tried) != 1 else ''}"
+                )
+            if second_pass:
+                steps = sorted({r["step"] for r in second_pass})
+                review_reasons.append("balanced_after_repair: " + ", ".join(steps))
+            if review_reasons:
+                grounded_payable["__review__"] = {"needed": True, "reasons": review_reasons}
             return _matcher.resolve_payable(grounded_payable, text_context=ocr_text)
         except Exception as e:
             if not allow_fallback:
