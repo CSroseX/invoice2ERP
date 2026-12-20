@@ -217,7 +217,12 @@ def parse_dot_decimal(val_str: str) -> str:
         f = float(cleaned)
         if is_negative:
             f = -abs(f)
-        return f"{f:.2f}"
+        # Keep every decimal the document printed (at least 2). Rounding to 2 places
+        # turned a printed unit price "0,521" into "0.52" and a quantity "0.2744" into
+        # "0.27": the line then booked the wrong amount, and grounding blanked the
+        # rounded value because it is not printed anywhere.
+        decimals = len(cleaned.partition('.')[2])
+        return f"{f:.{max(2, decimals)}f}"
     except ValueError:
         return cleaned
 

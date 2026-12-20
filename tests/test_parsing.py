@@ -15,6 +15,9 @@ from src.extraction.postprocessing import apply_locale_decimal_parsing, parse_do
     ("€ 12.50", "12.50"),
     ("-400,00", "-400.00"),
     ("(15.00)", "-15.00"),            # accounting-style negative
+    ("0,521", "0.521"),               # printed 3-decimal unit price keeps its decimals
+    ("0.2744", "0.2744"),             # printed 4-decimal quantity keeps its decimals
+    ("1.646,2116", "1646.2116"),
 ])
 def test_parse_dot_decimal(raw, expected):
     assert parse_dot_decimal(raw) == expected
