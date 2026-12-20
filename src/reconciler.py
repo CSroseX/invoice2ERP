@@ -16,6 +16,7 @@ Reuses num()/round2() from erp.py rather than reimplementing decimal parsing.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from erp import erp_book, num, round2
@@ -160,6 +161,132 @@ def dedupe_charges_against_header_tax(payable: dict) -> tuple[dict, list[dict]]:
     return reconciled, warnings
 
 
+_DISCOUNT_WORDS = ("discount", "rabatt", "desconto", "descuento", "allahindlus", "remise",
+                   "sconto", "korting", "alennus")
+
+
+def _is_discount_line(li: dict) -> bool:
+    desc = str(li.get("description") or "").lower()
+    return any(w in desc for w in _DISCOUNT_WORDS)
+
+
+def _line_amount(li: dict) -> float:
+    """What erp.py books for one line before tax (quantity x price less line discount)."""
+    probe = {"line_items": [{**li, "tax_rate": "", "tax_amount": "", "taxes": []}]}
+    return erp_book(probe)["will_book_gross"]
+
+
+def fix_discount_lines(payable: dict) -> tuple[dict, list[dict]]:
+    """A discount line already prints its own amount ("Parking fee discount 20%  -12 695.94").
+
+    The percentage in its name describes how that amount was computed; applying it again as
+    discount_percentage shrinks the discount. Cleared only on discount lines whose amount is
+    negative, i.e. already a deduction.
+    """
+    lines = payable.get("line_items")
+    if not isinstance(lines, list):
+        return payable, []
+    records, out = [], []
+    for idx, li in enumerate(lines):
+        if (isinstance(li, dict) and _is_discount_line(li)
+                and num(li.get("discount_percentage")) != 0
+                and num(li.get("quantity")) * num(li.get("unit_price")) < 0):
+            li = {**li, "discount_percentage": ""}
+            records.append({"line_index": idx, "field": "discount_percentage",
+                            "reason": "discount line already prints its amount"})
+        out.append(li)
+    if not records:
+        return payable, []
+    return {**payable, "line_items": out}, records
+
+
+def _digits_pattern(value: float) -> str:
+    """Regex for an amount as OCR may print it: thousands and decimal separators may be a
+    dot, comma, space or missing ("53,40", "53 40", "63 479.69")."""
+    whole, _, frac = f"{abs(value):.2f}".partition(".")
+    groups = []
+    while whole:
+        groups.insert(0, whole[-3:])
+        whole = whole[:-3]
+    body = r"[\s.,']?".join(groups)
+    return r"(?<![\d.,])" + body + r"\s*[.,]?\s*" + frac + r"(?![\d])"
+
+
+def _net_target(payable: dict) -> float | None:
+    """The document's printed net: printed subtotal when it foots with tax to the gross,
+    else printed gross less printed total tax."""
+    if _document_self_consistent(payable):
+        return num(payable.get("subtotal"))
+    if str(payable.get("subtotal") or "").strip():
+        return None
+    gross, tax = str(payable.get("gross_total") or "").strip(), str(payable.get("total_tax_amount") or "").strip()
+    if gross and tax:
+        return round2(num(gross) - num(tax))
+    return None
+
+
+def fill_missing_line_amount(payable: dict, ocr_text: str) -> tuple[dict, list[dict]]:
+    """Fill the one line the model left without an amount, from the printed totals.
+
+    Allowed only when every condition holds: the document's printed net is known (printed
+    subtotal that foots with tax to gross, or printed gross less printed tax); exactly one
+    line with quantity 1 has neither unit price nor total; the remainder of that net after all
+    other lines is positive; and those exact digits are printed on an OCR row that also names
+    that line. A discount line the model read as positive may be read as negative instead,
+    but only when that is what makes the remainder appear on the page. No unprinted number
+    is used: the amount is the one printed on that row.
+    """
+    lines = payable.get("line_items")
+    target = _net_target(payable)
+    if not ocr_text or not isinstance(lines, list) or target is None:
+        return payable, []
+    blanks = [i for i, li in enumerate(lines) if isinstance(li, dict)
+              and num(li.get("quantity")) == 1
+              and not str(li.get("unit_price") or "").strip()
+              and not str(li.get("total") or "").strip()]
+    if not blanks:
+        return payable, []
+    flippable = [i for i, li in enumerate(lines) if isinstance(li, dict) and _is_discount_line(li)
+                 and _line_amount(li) > 0]
+    rows = ocr_text.splitlines()
+
+    for flip in ([], flippable) if flippable else ([],):
+        trial = [dict(li) if isinstance(li, dict) else li for li in lines]
+        for i in flip:
+            trial[i]["unit_price"] = f"-{abs(num(trial[i].get('unit_price'))):.2f}"
+            if str(trial[i].get("total") or "").strip():
+                trial[i]["total"] = f"-{abs(num(trial[i].get('total'))):.2f}"
+        others = sum(_line_amount(li) for j, li in enumerate(trial)
+                     if isinstance(li, dict) and j not in blanks)
+        residual = round2(target - others)
+        if residual <= 0:
+            continue
+        pattern = _digits_pattern(residual)
+        hits = []
+        for i in blanks:
+            words = [w for w in str(lines[i].get("description") or "").split() if len(w) > 2][:3]
+            if not words:
+                continue
+            for row in rows:
+                if all(w.lower() in row.lower() for w in words) and re.search(pattern, row):
+                    hits.append(i)
+                    break
+        if len(hits) != 1:
+            continue
+        i = hits[0]
+        trial[i]["unit_price"] = f"{residual:.2f}"
+        trial[i]["total"] = f"{residual:.2f}"
+        records = [{"line_index": i, "field": f, "before": "", "after": f"{residual:.2f}",
+                    "trigger": "only line without an amount; the remainder of the printed net "
+                               "is printed on its row"} for f in ("unit_price", "total")]
+        records += [{"line_index": j, "field": "unit_price", "before": lines[j].get("unit_price"),
+                     "after": trial[j]["unit_price"],
+                     "trigger": "discount line read as a deduction; confirmed by the printed remainder"}
+                    for j in flip]
+        return {**payable, "line_items": trial}, records
+    return payable, []
+
+
 def drop_uncharged_components(payable: dict) -> tuple[dict, list[dict]]:
     """Remove lines that list a price but no amount when the amounts already cover the subtotal.
 
@@ -293,7 +420,7 @@ def detect_self_consistency_gap(payable: dict) -> dict | None:
     return None
 
 
-def reconcile_payable(payable: dict) -> tuple[dict, dict[str, Any]]:
+def reconcile_payable(payable: dict, ocr_text: str = "") -> tuple[dict, dict[str, Any]]:
     """Run all reconciliation/detection steps in order. Returns (payable, audit) where audit
     carries every change made and every gap detected, for the pipeline trace."""
     audit: dict[str, Any] = {}
@@ -303,7 +430,14 @@ def reconcile_payable(payable: dict) -> tuple[dict, dict[str, Any]]:
     if components:
         audit["uncharged_components"] = components
 
+    payable, discount_records = fix_discount_lines(payable)
+    if discount_records:
+        audit["discount_lines"] = discount_records
+
+    payable, filled = fill_missing_line_amount(payable, ocr_text)
+
     payable, line_records = reconcile_line_items(payable)
+    line_records = filled + line_records
     if line_records:
         audit["line_reconciliations"] = line_records
 

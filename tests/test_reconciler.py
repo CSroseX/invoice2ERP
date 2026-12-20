@@ -8,6 +8,8 @@ from src.reconciler import (
     drop_tax_inside_prices,
     drop_unbilled_charges,
     drop_uncharged_components,
+    fill_missing_line_amount,
+    fix_discount_lines,
     reconcile_line_items,
     reconcile_payable,
 )
@@ -247,3 +249,71 @@ def test_lines_kept_when_amounts_do_not_cover_subtotal():
     out, records = drop_uncharged_components(payable)
 
     assert records == [] and out is payable
+
+
+_FEES_OCR = (
+    "408 AGREED PICKUP FEE      24,0 %      5,00\n"
+    "551 TARNEKULUD             24,0 %      53  40\n"
+    "805 AGREED DELIVERY FEE    24,0 %      5,00\n"
+)
+
+
+def _fees(**overrides):
+    base = {
+        "gross_total": "78.62", "total_tax_amount": "15.22", "subtotal": "",
+        "line_items": [
+            {"description": "AGREED PICKUP FEE", "quantity": "1", "unit_price": "5.00", "total": "5.00"},
+            {"description": "TARNEKULUD", "quantity": "1", "unit_price": "", "total": ""},
+            {"description": "AGREED DELIVERY FEE", "quantity": "1", "unit_price": "5.00", "total": "5.00"},
+        ],
+    }
+    base.update(overrides)
+    return base
+
+
+def test_missing_line_amount_filled_when_printed_on_its_row():
+    out, records = fill_missing_line_amount(_fees(), _FEES_OCR)
+
+    assert out["line_items"][1]["unit_price"] == "53.40"
+    assert {(r["line_index"], r["field"]) for r in records} == {(1, "unit_price"), (1, "total")}
+
+
+def test_missing_line_amount_not_filled_when_remainder_not_printed():
+    payable = _fees(gross_total="80.00")
+    out, records = fill_missing_line_amount(payable, _FEES_OCR)
+
+    assert records == [] and out is payable
+
+
+def test_missing_line_amount_needs_ocr_text():
+    payable = _fees()
+    assert fill_missing_line_amount(payable, "") == (payable, [])
+
+
+def test_discount_line_read_as_deduction_when_remainder_confirms_it():
+    ocr = "Parking fee A   1   300.00   300.00\nParking discount  -1  20.00  -20.00\n"
+    payable = {
+        "subtotal": "280.00", "total_tax_amount": "0.00", "gross_total": "280.00",
+        "line_items": [
+            {"description": "Parking fee A", "quantity": "1", "unit_price": "", "total": ""},
+            {"description": "Parking discount", "quantity": "1", "unit_price": "20.00", "total": "20.00"},
+        ],
+    }
+    out, records = fill_missing_line_amount(payable, ocr)
+
+    assert out["line_items"][0]["unit_price"] == "300.00"
+    assert out["line_items"][1]["unit_price"] == "-20.00"
+
+
+def test_percentage_not_applied_again_on_discount_line():
+    payable = {"line_items": [
+        {"description": "Parking fee discount 20%", "quantity": "1", "unit_price": "-215.17",
+         "discount_percentage": "20.00"},
+        {"description": "Volume discount 5%", "quantity": "2", "unit_price": "10.00",
+         "discount_percentage": "5.00"},
+    ]}
+    out, records = fix_discount_lines(payable)
+
+    assert out["line_items"][0]["discount_percentage"] == ""
+    assert out["line_items"][1]["discount_percentage"] == "5.00"  # positive line: left alone
+    assert [r["line_index"] for r in records] == [0]
