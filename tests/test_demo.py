@@ -123,6 +123,22 @@ def test_gate_rejects_mark_sheet_before_llm(no_llm):
     assert no_llm == []
 
 
+RESUME = [
+    "JANE DOE  Software Engineer",
+    "Experience: built Python scripts for unit testing and innovative data concepts",
+    "Projects: a document reader that improved accuracy rate by 12.50 percent",
+    "Education: B.Tech CGPA 8.75, Class XII 91.40",
+    "Skills: Python, SQL, terms of reference writing",
+]
+
+
+def test_gate_rejects_resume_before_llm(no_llm):
+    resp, meta = demo.process_pdf_bytes(make_pdf(RESUME))
+    assert resp["ok"] is False and resp["stage"] == "gate"
+    assert meta["outcome"] == "rejected_not_invoice"
+    assert no_llm == []
+
+
 def test_gate_passes_every_sample_invoice():
     """Page 1 of every document with a payable in output/ must pass the demo gate."""
     checked = 0
