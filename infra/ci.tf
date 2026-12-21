@@ -177,6 +177,38 @@ data "aws_iam_policy_document" "github_deploy" {
     resources = [aws_cloudwatch_log_group.process.arn]
   }
 
+  # Alerts (alerts.tf): read the topic and budget, update the alarms. The topic, subscription and
+  # budget are created and changed by a local apply; CI cannot delete them or change billing.
+  statement {
+    sid = "AlertsTopicRead"
+    actions = [
+      "sns:GetTopicAttributes",
+      "sns:GetSubscriptionAttributes",
+      "sns:ListSubscriptionsByTopic",
+      "sns:ListTagsForResource",
+    ]
+    resources = [aws_sns_topic.alerts.arn]
+  }
+  statement {
+    sid = "AlertsAlarms"
+    actions = [
+      "cloudwatch:DescribeAlarms",
+      "cloudwatch:ListTagsForResource",
+      "cloudwatch:PutMetricAlarm",
+    ]
+    resources = ["arn:aws:cloudwatch:${var.region}:${data.aws_caller_identity.me.account_id}:alarm:invoice2erp-*"]
+  }
+  statement {
+    sid       = "AlertsBudgetRead"
+    actions   = ["budgets:ViewBudget", "budgets:ListTagsForResource"]
+    resources = ["arn:aws:budgets::${data.aws_caller_identity.me.account_id}:budget/${aws_budgets_budget.monthly.name}"]
+  }
+  statement {
+    sid       = "AlertsBudgetBillingRead"
+    actions   = ["aws-portal:ViewBilling"]
+    resources = ["*"]
+  }
+
   # KMS alias lookup used by data.aws_kms_alias.ssm during refresh.
   statement {
     sid       = "KmsAliasLookup"
