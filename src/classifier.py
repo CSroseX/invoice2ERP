@@ -69,6 +69,20 @@ PAYABLE_PATTERNS = [
 
 import re
 
+
+def _word_rx(keywords: Sequence[str]) -> re.Pattern:
+    """One regex matching any keyword as whole words, so 'tin' does not match 'testing'."""
+    return re.compile(r"\b(?:" + "|".join(re.escape(k.strip()) for k in keywords) + r")\b")
+
+
+def _has_any(keywords: Sequence[str], text: str) -> bool:
+    return bool(_word_rx(keywords).search(text))
+
+
+# 'pt' is the Portuguese VAT prefix: it only counts when a number follows ("PT 123456789").
+_PT_VAT_RX = re.compile(r"\bpt\s?\d")
+
+
 def compute_payable_score(text: str) -> tuple[int, list[str]]:
     """Compute structural & intent Payable Score for a document text."""
     t = text.lower()
@@ -87,8 +101,8 @@ def compute_payable_score(text: str) -> tuple[int, list[str]]:
         'nota de crédito', 'avoir'
     ]
 
-    has_non_payable_title = any(kw in header for kw in non_payable_titles)
-    has_payable_title = any(kw in header for kw in payable_titles)
+    has_non_payable_title = _has_any(non_payable_titles, header)
+    has_payable_title = _has_any(payable_titles, header)
 
     if has_non_payable_title:
         score -= 100
@@ -107,22 +121,25 @@ def compute_payable_score(text: str) -> tuple[int, list[str]]:
         breakdown.append('TableStructure(+10)')
 
     # Tax ID check
-    tax_ids = ['vat', 'mwst', 'nif', 'tin', 'kmkr', 'reg. no', 'company reg', 'eori', 'gst', 'sst', 'contribuinte', 'pt']
-    has_tax_id = any(kw in t for kw in tax_ids)
+    tax_ids = ['vat', 'mwst', 'nif', 'tin', 'kmkr', 'reg. no', 'company reg', 'eori', 'gst', 'sst', 'contribuinte',
+               # tax-ID labels used outside Europe and in other EU languages
+               'pin', 'gstin', 'trn', 'abn', 'ein', 'tax id', 'tax no', 'tax reg', 'tva', 'iva', 'cif', 'nip',
+               'uid', 'ust-id', 'ust-idnr']
+    has_tax_id = _has_any(tax_ids, t) or bool(_PT_VAT_RX.search(t))
     if has_tax_id:
         score += 15
         breakdown.append('TaxID(+15)')
 
     # Entity Parties check
     parties = ['bill to', 'billed to', 'ship to', 'buyer', 'kunden-nr', 'kunde', 'destinatar', 'direcao fiscal', 'prepared for', 'vendor details', 'customer', 'cliente', 'exmo']
-    has_party = any(kw in t for kw in parties)
+    has_party = _has_any(parties, t)
     if has_party:
         score += 10
         breakdown.append('EntityParties(+10)')
 
     # Financial Total check
     totals = ['total', 'subtotal', 'endbetrag', 'gesamtsumme', 'amount due', 'sub-total', 'summe', 'endsumme', 'valor', 'quantia']
-    has_total = any(kw in t for kw in totals)
+    has_total = _has_any(totals, t)
     if has_total:
         score += 10
         breakdown.append('FinancialTotal(+10)')
