@@ -66,7 +66,7 @@ def get_audit_logger(name: str) -> logging.Logger:
     audit_handler.setFormatter(JsonFormatter())
     
     import sys
-    # 2. Console Stream Handler (For local console & Streamlit capture)
+    # 2. Console Stream Handler (for the local console)
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setFormatter(logging.Formatter('%(message)s'))
     

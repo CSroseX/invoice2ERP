@@ -23,7 +23,7 @@ OUT_DIR = ROOT / "output"
 CSV_PATH = ROOT / "measurements" / "payables_baseline.csv"
 CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-# ── tolerance constant (mirror of app.py line 267) ───────────────────────────
+# ── tolerance constant (the ERP pass condition) ──────────────────────────────
 _TOLERANCE = 0.05  # abs(booked - printed) >= 0.05 → FAIL
 
 # ── CSV columns ───────────────────────────────────────────────────────────────
@@ -60,7 +60,7 @@ def _is_empty(v) -> bool:
 
 
 def _parse_gross(raw) -> tuple[float, bool]:
-    """Parse gross_total the same way app.py does (lines 262-266).
+    """Parse gross_total the way the ERP pass condition reads it.
     Returns (float_value, is_empty_flag).
     """
     target_s = str(raw or "").strip()
@@ -97,11 +97,11 @@ def _has_discount_field(p: dict) -> bool:
 
 def measure_payable(fname: str, idx: int, p: dict) -> dict:
     """Build one CSV row for payable p (index idx inside file fname)."""
-    # ── erp_book call (identical to app.py line 260) ──────────────────────────
+    # ── erp_book call ──────────────────────────
     erp_res = erp_book(p)
     booked_g: float = erp_res.get("will_book_gross", 0.0)
 
-    # ── gross comparison (identical to app.py lines 262-268) ─────────────────
+    # ── gross comparison ─────────────────
     printed_g, printed_empty = _parse_gross(p.get("gross_total"))
     status = "PASS" if abs(booked_g - printed_g) < _TOLERANCE else "FAIL"
     diff = booked_g - printed_g

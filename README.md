@@ -4,7 +4,6 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue?style=flat-square&logo=python)
 ![AWS Lambda](https://img.shields.io/badge/AWS-Lambda-FF9900?style=flat-square&logo=awslambda)
-![Docker](https://img.shields.io/badge/Docker-supported-2496ED?style=flat-square&logo=docker)
 ![License](https://img.shields.io/badge/License-MIT-brightgreen?style=flat-square)
 
 ---
@@ -77,14 +76,6 @@ python erp.py sample_autodraft.json      # check one payable against the ERP ora
 
 `python -m src.extractor <file>` prints one document's result to stdout without writing it. Supported setup: Python 3.12 on Linux, macOS or Windows, CPU only. Scanned pages are OCR'd with EasyOCR, which installs from pip wheels on all three. The extra engines used by the OCR benchmark are in `requirements-benchmark.txt`.
 
-**Streamlit viewer (read-only).** `app.py` renders the pre-computed output and has no code path that triggers live processing. Its **Needs review** view (`?view=review`) lists every item that needs a person: failed segments, payables flagged with `__review__`, and payables the ERP oracle does not book at their printed gross, with the PDF page beside the fields. Decisions are appended to `review/decisions.jsonl` only when started with `INVOICE2ERP_REVIEW_EDIT=1`.
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-docker compose up --build -d   # same viewer in Docker; --target full builds the pipeline image
-```
-
 **Tests.** Unit tests run offline; the golden-file test that runs a control document through the full pipeline is skipped unless an LLM key is configured:
 ```bash
 python -m pytest tests -v
@@ -124,7 +115,6 @@ site/                  Pitch site, invoice explorer and demo page
 backend/               web/: site and API Lambda; process/: demo Lambda image
 infra/                 Terraform for S3, DynamoDB, both Lambdas and the deploy role
 tools/                 Measurement, DynamoDB loading and demo replay scripts
-app.py                 Read-only Streamlit viewer with the review queue
 documents/             Source PDFs (40 documents, 50 payables)
 output/                Generated autodraft JSON, one per input document
 master_data/           Reference datasets for supplier/tax/PO matching

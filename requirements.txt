@@ -1,6 +1,5 @@
-# Minimal dependencies for the read-only Streamlit showcase
+# Dependencies for the offline test suite (CI installs this file plus pytest)
 PyMuPDF>=1.24.0
 Pillow>=10.0.0
-streamlit==1.63.0
 pydantic-settings>=2.0.0
 rapidfuzz>=3.0.0
