@@ -4,14 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-**Run the app:**
-```bash
-streamlit run app.py
-```
-
 **Install dependencies** (Python 3.12):
 ```bash
-pip install -r requirements.txt           # read-only showcase
+pip install -r requirements.txt           # offline test suite (what CI installs)
 pip install -r requirements-full.txt      # full pipeline: EasyOCR + LLM clients
 pip install -r requirements-benchmark.txt # extra OCR engines for tools/ocr_benchmark/ only
 ```
@@ -20,7 +15,7 @@ pip install -r requirements-benchmark.txt # extra OCR engines for tools/ocr_benc
 ```bash
 python -m pytest tests -v
 python -m pytest tests/test_reconciler.py -v            # one file
-python -m pytest tests/test_review.py -k decision -v    # tests matching a name
+python -m pytest tests/test_demo.py -k gate -v          # tests matching a name
 ```
 Unit tests run offline. CI (`.github/workflows/tests.yml`) runs them on Python 3.12 for every pull request and push to `main`, installing only `requirements.txt` + `pytest`. The live golden-file test (`tests/test_accuracy.py::test_golden_file_extraction`) is skipped unless an LLM provider key is configured, and also needs the OCR dependencies from `requirements-full.txt`.
 
@@ -89,15 +84,9 @@ The `primary_provider` field in `AppSettings` (env `PRIMARY_PROVIDER`, default `
 - **Sample payload**: `sample_autodraft.json`
 - **ERP pass condition**: `abs(erp_book(p)["will_book_gross"] - float(p["gross_total"])) < 0.05`
 
-## Current State
-
-The `app.py` Streamlit UI is in **read-only showcase mode** — live processing (background workers, sidebar controls) is intentionally disabled. The UI reads from pre-generated `output/*.json` files only, which `python -m src.batch` writes.
-
-The app has two views, switched in the sidebar: **Showcase** (pipeline overview, an **OCR Engine Comparison** table right after the Pipeline section, and curated documents, `CURATED_FILES`) and **Needs review** (`?view=review`), which lists every item in `output/*.json` with `failed` entries, a `__review__.needed` payable, or a payable failing the ERP oracle, with counts per category, the PDF page next to the extracted fields, and the latest human decision. The loading/classification and decision logic lives in `src/review.py` (tested offline in `tests/test_review.py`). Recording decisions (Approve / Reject / Needs re-run + note, appended to the git-ignored `review/decisions.jsonl`) is only enabled when `INVOICE2ERP_REVIEW_EDIT=1` is set; otherwise the controls are shown disabled.
-
 ## Pitch site and AWS deployment
 
-A second front end, separate from Streamlit, that runs on AWS. The pipeline is not deployed: it runs locally ahead of time, and its output is loaded into AWS.
+The project's front end, on AWS. The pipeline is not deployed: it runs locally ahead of time, and its output is loaded into AWS.
 
 - `site/` holds static HTML/CSS/JS (landing page with an invoice explorer in `app.js`, contact form in `contact.html`/`contact.js`). It fetches data from the same origin under `/api/`.
 - `backend/web/` is a single Lambda (`handler.handler`, Python 3.13). `handler.py` routes `/api/*` to `api.py` and serves every other path as a key from the private S3 bucket (`documents/<stem>.pdf` included). `api.py` serves `GET /api/invoices` (summary fields via a paged DynamoDB scan), `GET /api/invoices/<id>` (full record with the parsed `payable`) and `GET /api/invoices/<id>/export/<erp>` (see below). Config comes from the `SITE_BUCKET` and `INVOICE_TABLE` env vars. The Lambda zip is built from an explicit file list in `infra/main.tf` (`handler.py`, `api.py`, `src/erp_export.py`, `erp.py`, all at the zip root): a new module the Lambda imports must be added there.
@@ -129,12 +118,12 @@ No tests cover `site/`, `backend/web/` or `infra/`.
 - `tools/load_invoices.py`: see "Pitch site and AWS deployment" above.
 - `tools/measure_payables.py` — replays every payable in `output/*.json` through `erp_book()` offline and writes `measurements/payables_baseline.csv`. Use it to measure accuracy changes; it needs no API keys.
 - `tools/diag_five.py` — prints `erp_book()` internals for named payables, for diagnosing failures.
-- `tools/ocr_benchmark/` — OCR-engine benchmark harness; results in `measurements/ocr_benchmark/`, write-up in `docs/ocr_benchmark_and_project_roadmap.md`. The app's comparison table reads those saved results via `src/ocr_comparison.py` (tested in `tests/test_ocr_comparison.py`); it never re-runs an engine.
+- `tools/ocr_benchmark/` — OCR-engine benchmark harness; results in `measurements/ocr_benchmark/`, write-up in `docs/ocr_benchmark_and_project_roadmap.md`.
 - `parsed_files/<stem>.txt` — cached OCR text, usable for offline tests without an OCR engine.
 
 ## Docker
 
-`Dockerfile` is based on `python:3.12-slim`, needs no system packages, and runs as a non-root user with a Streamlit health check. Default target `showcase` (read-only app, `requirements.txt`); `--target full` adds the pipeline dependencies with CPU-only PyTorch. `docker-compose.yml` builds the showcase target. The image must include `output/*.json`, `documents/`, `measurements/ocr_benchmark/` and `master_data/`, because the read-only app reads them; `tests/test_deployment.py` checks `.dockerignore` for this.
+The only image is the demo processing Lambda (`backend/process/Dockerfile`), built from the repo root, so the root `.dockerignore` applies to it; `tests/test_deployment.py` checks that it keeps `.env`, logs and `.venv` out of the build context.
 
 ## Master Data
 

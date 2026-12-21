@@ -1,4 +1,4 @@
-"""Guards on what the Docker image ships (see Dockerfile and .dockerignore)."""
+"""Guards on the Docker build context (.dockerignore), used by the demo image build."""
 from fnmatch import fnmatch
 from pathlib import Path
 
@@ -17,15 +17,6 @@ def _ignored(path: str) -> bool:
         if fnmatch(path, pattern) or fnmatch(path, pattern + "/*") or path.startswith(pattern + "/"):
             ignored = not negate
     return ignored
-
-
-def test_image_ships_the_data_the_showcase_reads():
-    # The read-only app renders output/*.json, the source PDFs, the OCR benchmark and master data;
-    # leaving any of them out of the image deploys an app that silently shows nothing.
-    for path in ["output/DU-02.json", "documents/DU-02.pdf",
-                 "measurements/ocr_benchmark/current/run_info.txt", "master_data/suppliers.json"]:
-        assert (ROOT / path).exists(), path
-        assert not _ignored(path), f"{path} is excluded by .dockerignore"
 
 
 def test_image_leaves_out_secrets_and_local_state():
