@@ -80,6 +80,6 @@ The harness in `tools/ocr_benchmark/` and the outputs in `measurements/ocr_bench
 kept for reference. The 5-PDF runs above show which engines run, but they are not an
 accuracy comparison: there was no verified ground truth to score them against.
 
-**Follow-up:** a full-corpus engine comparison (all 42 documents, scored on ERP pass rate
+**Follow-up:** a full-corpus engine comparison (all 40 documents, scored on ERP pass rate
 and field accuracy) is tracked in #18. It depends on human-verified ground truth (#10, under #17).
 The OCR engine will only be revisited if that comparison shows a clear win over EasyOCR.

@@ -2,7 +2,7 @@
   "file": "INV-36.pdf",
   "payables": [
     {
-      "invoice_number": "1000021496",
+      "invoice_number": "14724557",
       "invoice_date": "2018-06-18",
       "due_date": "2018-07-18",
       "invoice_type": "INVOICE",
@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Oracle America, Inc.",
         "supplier_id": "",
-        "address": "Redwood Shores, CA 94065, United States",
+        "address": "500 Oracle Parkway, Redwood Shores, CA 94065 United States",
         "vat_id": "94-2805249"
       },
       "buyer": {
@@ -24,7 +24,7 @@
       "gross_total": "91580.50",
       "subtotal": "91580.50",
       "total_tax_amount": "0.00",
-      "discount_amount": "0.00",
+      "discount_amount": "",
       "freight_charges": "",
       "insurance_charges": "",
       "extra_charges": "",
@@ -32,30 +32,19 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "Managed Cloud Services - Computer and Services Administration",
-          "item_type": "GOODS",
+          "description": "Managed Cloud Services - Computer and Administration Services 18-JUL-2018 - 17-OCT-2018",
+          "item_type": "SERVICE",
           "uom": "",
           "quantity": "11.00",
-          "unit_price": "8325.50",
+          "unit_price": "",
           "total": "91580.50",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
-          "tax_amount": "0.00",
+          "tax_amount": "",
           "taxes": []
         }
-      ],
-      "__reconciliation__": {
-        "line_reconciliations": [
-          {
-            "line_index": 0,
-            "field": "unit_price",
-            "before": "8323.86",
-            "after": "8325.50",
-            "trigger": "qty*unit_price=91562.46 disagreed with printed line total=91580.5; document's subtotal+tax==gross corroborates the residual"
-          }
-        ]
-      }
+      ]
     }
   ],
   "declined": [],

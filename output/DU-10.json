@@ -4,13 +4,13 @@
     {
       "invoice_number": "5900366703",
       "invoice_date": "2026-04-15",
-      "due_date": "2026-05-14",
+      "due_date": "",
       "invoice_type": "CREDIT_MEMO",
       "currency": "GBP",
       "supplier": {
         "name": "Northwind Services UK Limited",
         "supplier_id": "",
-        "address": "Jalan Ampang 157, Jalan Ampang 175, London SE1 4GT, UNITED KINGDOM",
+        "address": "Jalan Ampang 157 Jalan Ampang 175 London SE1 4GT UNITED KINGDOM",
         "vat_id": "GB726874417"
       },
       "buyer": {
@@ -19,20 +19,20 @@
         "location_code": "LOC_GB_001"
       },
       "payment_term_id": "Net_30",
-      "po_number": "REF-11966",
+      "po_number": "",
       "po_id": "",
       "gross_total": "5076.17",
       "subtotal": "4230.14",
       "total_tax_amount": "846.03",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "VAT 20%",
+          "tax_name": "",
           "tax_rate": "20.00",
           "tax_amount": "846.03",
           "tax_type_code": "GB_200_VAT"
@@ -40,43 +40,32 @@
       ],
       "line_items": [
         {
-          "description": "Logitech Tap Scheduler Touch Controller",
+          "description": "4582314 952-000091 Logitech Tap Scheduler Touch Controller",
           "item_type": "GOODS",
           "uom": "",
-          "quantity": "1.00",
-          "unit_price": "2743.44",
+          "quantity": "",
+          "unit_price": "457.24",
           "total": "2743.44",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []
         },
         {
-          "description": "Logitech Tap Touch Controller CatSe Kit",
+          "description": "4541892 939-001950 Logitech Tap Touch Controller CatSe Kit credit invoice 0394289238 failed delivery",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "2.00",
           "unit_price": "743.35",
           "total": "1486.70",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []
         }
-      ],
-      "__reconciliation__": {
-        "line_reconciliations": [
-          {
-            "line_index": 0,
-            "field": "unit_price",
-            "before": "457.24",
-            "after": "2743.44",
-            "trigger": "qty*unit_price=457.24 disagreed with printed line total=2743.44; document's subtotal+tax==gross corroborates the residual"
-          }
-        ]
-      }
+      ]
     }
   ],
   "declined": [],

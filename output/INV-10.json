@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Larkspur Print OU",
         "supplier_id": "",
-        "address": "Jalan Ampang 60, Tallinn, Harju maakond, 10412",
+        "address": "Jalan Ampang 60, aosa, Tallinn, Harju maakond 10412",
         "vat_id": "EE755780626"
       },
       "buyer": {
@@ -24,15 +24,15 @@
       "gross_total": "594.30",
       "subtotal": "479.27",
       "total_tax_amount": "115.03",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "discount_amount": "0.01",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "Kiibemaks",
+          "tax_name": "",
           "tax_rate": "24.00",
           "tax_amount": "115.03",
           "tax_type_code": "EST_240_VAT"
@@ -40,14 +40,14 @@
       ],
       "line_items": [
         {
-          "description": "Toitlustus",
+          "description": "17/03 Toitlustus",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "kord",
           "quantity": "1.00",
           "unit_price": "479.28",
           "total": "479.28",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []
@@ -57,10 +57,10 @@
           "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
-          "unit_price": "0.01",
+          "unit_price": "-0.01",
           "total": "-0.01",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []

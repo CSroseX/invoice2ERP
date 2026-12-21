@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Vantek Asia Pte Ltd",
         "supplier_id": "",
-        "address": "High Street 7 #03-66/67/68/69 Singapore 737664",
+        "address": "High Street 7 #03-66/67/68/69 Singapore 737664 Singapore",
         "vat_id": "207490313H"
       },
       "buyer": {
@@ -24,38 +24,27 @@
       "gross_total": "771.66",
       "subtotal": "771.66",
       "total_tax_amount": "",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [],
       "line_items": [
         {
-          "description": "F:WSA89424080 HSS (N) H2940 DKC",
+          "description": "4108044 F:WSA89424080 HSS (N) H2940 DKC",
           "item_type": "GOODS",
           "uom": "PC",
-          "quantity": "100.00",
-          "unit_price": "7.7166",
+          "quantity": "1.00",
+          "unit_price": "771.66",
           "total": "771.66",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []
         }
-      ],
-      "__reconciliation__": {
-        "line_reconciliations": [
-          {
-            "line_index": 0,
-            "field": "unit_price",
-            "before": "771.66",
-            "after": "7.7166",
-            "trigger": "qty*unit_price=77166.0 disagreed with printed line total=771.66; document's subtotal+tax==gross corroborates the residual"
-          }
-        ]
-      }
+      ]
     }
   ],
   "declined": [],

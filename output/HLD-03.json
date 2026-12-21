@@ -2,15 +2,15 @@
   "file": "HLD-03.pdf",
   "payables": [
     {
-      "invoice_number": "3845708",
+      "invoice_number": "",
       "invoice_date": "2025-12-02",
       "due_date": "2026-01-01",
       "invoice_type": "INVOICE",
       "currency": "EUR",
       "supplier": {
-        "name": "Elackpine Unipessoal Lda",
+        "name": "Larkspur Print ou Elackpine Unipessoal Lda",
         "supplier_id": "",
-        "address": "Rua Kadaka tee 224, 1250-148 Lisboa",
+        "address": "Kadaka tee 224, 1250-148 Lisboa",
         "vat_id": "PT9840S"
       },
       "buyer": {
@@ -32,7 +32,7 @@
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "IVA",
+          "tax_name": "",
           "tax_rate": "13.00",
           "tax_amount": "7.74",
           "tax_type_code": "PT_130_IVA"
@@ -40,12 +40,12 @@
       ],
       "line_items": [
         {
-          "description": "TRINCA ALET22 6XISOO CXE NTT",
+          "description": "CX TRINCA ALET22 6XISOO CXE NTT EAN:560[012004984",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "CX",
           "quantity": "135.00",
-          "unit_price": "",
-          "total": "123.36",
+          "unit_price": "123.36",
+          "total": "59.51",
           "discount": "63.85",
           "discount_percentage": "61.76",
           "tax_rate": "",

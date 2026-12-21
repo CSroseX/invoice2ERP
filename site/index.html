@@ -111,9 +111,9 @@
   <h3 class="diagram-title">The whole path, step by step</h3>
   <p class="sub diagram-sub">Every document takes the same route. The diamonds are decisions: each one either moves the document forward or stops it from becoming a bad record.</p>
   <div class="diagram-tools"><button class="chip" type="button" id="pause-motion" aria-pressed="false">Pause animation</button></div>
-  <div class="diagram-scroll" id="diagram-scroll"><div class="stage" id="stage" role="img" aria-label="Flow diagram: read the page, split the file, classify, extract fields, check each value against the page, reconcile lines, match records, recompute the total, then confirm and map to the ERP."></div></div>
+  <div class="diagram-scroll" id="diagram-scroll"><div class="stage" id="stage" role="img" aria-label="Flow diagram: read the page, split the file, classify, extract fields, check each value against the page, reconcile lines using only printed numbers, match records, recompute the total, then confirm and map to the ERP."></div></div>
   <div class="diagram-notes">
-    <div class="note edge"><b>Edge cases handled</b><ul><li>Several invoices in one PDF</li><li>Scanned pages and digital pages in the same file</li><li>Credit memos as well as invoices</li><li>Decimals like 28.031.70 read as thousands plus decimal</li><li>Documents that aren't invoices at all</li></ul></div>
+    <div class="note edge"><b>Edge cases handled</b><ul><li>Several invoices in one PDF</li><li>Scanned pages and digital pages in the same file</li><li>Credit memos as well as invoices</li><li>Decimals like 28.031.70 read as thousands plus decimal</li><li>Prices that already include tax</li><li>Discount and credit lines</li><li>Withholding tax kept out of the invoice total</li><li>Documents that aren't invoices at all</li></ul></div>
     <div class="note"><b>Audit trail</b><p>Each document leaves a log line: which provider and model answered, tokens used, and the outcome per segment. The log holds no document values.</p></div>
   </div>
 </section>
@@ -139,8 +139,8 @@
 <section class="band wrap two" aria-labelledby="control">
   <h2 id="control">A person stays <em>in the loop.</em></h2>
   <div class="prose">
-    <p>Anything that doesn't reconcile, and any field the page didn't support, is flagged with the document beside it. Checking means looking at the page and confirming, not retyping.</p>
-    <p>The system is built to say "I couldn't find this" instead of filling a gap with a number that makes the totals balance.</p>
+    <p>Anything that doesn't reconcile, and any field the page didn't support, is flagged with the document beside it. So is a total that only matches after a missing or misread line was filled in from numbers printed on the page. Checking means looking at the page and confirming, not retyping.</p>
+    <p>The system is built to say "I couldn't find this" instead of inventing a number that makes the totals balance.</p>
   </div>
 </section>
 
@@ -158,7 +158,7 @@
   <h2 id="faq-h">Questions</h2>
   <details><summary>Does it work with my ERP?</summary><p>The extracted record is ERP-neutral. I map it to the format your system imports and set up the connection with you. Tell me which ERP you use and I'll tell you what that involves.</p></details>
   <details><summary>What about scanned invoices?</summary><p>Scanned pages are read with OCR and digital PDFs are read directly. Both go through the same checks afterwards.</p></details>
-  <details><summary>What happens when it isn't sure?</summary><p>The field stays blank or is flagged. A value that can't be found in the document text is removed instead of kept, and a total that doesn't match the recomputed one is marked for a person.</p></details>
+  <details><summary>What happens when it isn't sure?</summary><p>The field stays blank or is flagged. A value that can't be found in the document text is removed instead of kept, and a total that doesn't match the recomputed one is marked for a person. If a total only matches after a missing or misread line was filled in from printed numbers, it is marked too.</p></details>
   <details><summary>Can one PDF hold several invoices?</summary><p>Yes. Multi-document files are split into separate documents first, and anything that isn't an invoice is set aside.</p></details>
 </section>
 

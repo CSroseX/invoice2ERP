@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Cloverdale Partners CC",
         "supplier_id": "",
-        "address": "Markel Road 73, Rua do Ouro 138, 4300",
+        "address": "PO Box 2505 Markel Road 73 Rua do Ouro 138 4300",
         "vat_id": "2731114415"
       },
       "buyer": {
@@ -42,12 +42,12 @@
         {
           "description": "Hall's Smooth Fruit Punch Ilt M 337521",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "1000",
           "quantity": "468.00",
           "unit_price": "276.74",
           "total": "129514.32",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []

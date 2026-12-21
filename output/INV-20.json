@@ -8,9 +8,9 @@
       "invoice_type": "INVOICE",
       "currency": "CHF",
       "supplier": {
-        "name": "Northwind CH sarl",
+        "name": "Elektra",
         "supplier_id": "",
-        "address": "Market Road 26, 8008",
+        "address": "Avenida Central 60\n8uu5 Lurich",
         "vat_id": "CHE 726 894.710"
       },
       "buyer": {
@@ -32,7 +32,7 @@
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "VAT 8.10%",
+          "tax_name": "",
           "tax_rate": "8.10",
           "tax_amount": "0.91",
           "tax_type_code": "CH_081_VAT"
@@ -40,7 +40,7 @@
       ],
       "line_items": [
         {
-          "description": "King King Tony Cap 1/2 & quot Torx tip with T45x6Omm",
+          "description": "King King Tony Cap 1/2 & quot Torx tip with T45x6Omm hole",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
@@ -51,8 +51,32 @@
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []
+        },
+        {
+          "description": "24 Months Warranty (2/16/2026 2/16/2028)",
+          "item_type": "SERVICE",
+          "uom": "",
+          "quantity": "",
+          "unit_price": "",
+          "total": "",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
         }
-      ]
+      ],
+      "__reconciliation__": {
+        "line_reconciliations": [
+          {
+            "line_index": 0,
+            "field": "quantity",
+            "before": "",
+            "after": "1.00",
+            "trigger": "printed line total 11.19 / printed unit price 11.19 = 1 exactly"
+          }
+        ]
+      }
     }
   ],
   "declined": [],

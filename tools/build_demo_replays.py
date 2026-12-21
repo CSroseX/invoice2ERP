@@ -21,7 +21,6 @@ sys.path.insert(0, str(ROOT))
 from src.classifier import classify_document_text  # noqa: E402
 from src.demo import MAX_BYTES, MAX_PAGES, stream_pdf  # noqa: E402
 
-EXCLUDE = {"INV-34", "INV-35"}  # same set as tools/load_invoices.py: kept off the site
 OUT = ROOT / "site" / "replays"
 
 
@@ -70,8 +69,6 @@ def main() -> None:
         old.unlink()
     index = {}
     for pdf in sorted((ROOT / "documents").glob("*.pdf")):
-        if pdf.stem in EXCLUDE:
-            continue
         got = build(pdf)
         if isinstance(got, str):
             print(f"skip {pdf.stem}: {got}")

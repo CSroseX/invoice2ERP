@@ -8,10 +8,10 @@
       "invoice_type": "INVOICE",
       "currency": "EUR",
       "supplier": {
-        "name": "Speedwell Express Estonla AS",
+        "name": "Northwind Operations OU",
         "supplier_id": "",
-        "address": "Bahnholstrasse 32, 11415 Tallinn, ESTONIA",
-        "vat_id": "EE445462205"
+        "address": "VANA-LOUNA TN 15 10134 TALLINN ESTONIA",
+        "vat_id": ""
       },
       "buyer": {
         "company_code": "BOLTGROUP",
@@ -29,15 +29,7 @@
       "insurance_charges": "",
       "extra_charges": "",
       "excise_duties": "",
-      "taxes": [
-        {
-          "tax_type": "VAT",
-          "tax_name": "",
-          "tax_rate": "22.00",
-          "tax_amount": "4.77",
-          "tax_type_code": "EST_220_VAT"
-        }
-      ],
+      "taxes": [],
       "line_items": [
         {
           "description": "ECONOMY SELECT",
@@ -45,7 +37,7 @@
           "uom": "",
           "quantity": "1.00",
           "unit_price": "18.87",
-          "total": "18.87",
+          "total": "23.02",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -56,16 +48,24 @@
           "description": "FUEL SURCHARGE",
           "item_type": "SERVICE",
           "uom": "",
-          "quantity": "1.00",
+          "quantity": "",
           "unit_price": "2.83",
-          "total": "2.83",
+          "total": "3.45",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []
         }
-      ]
+      ],
+      "__reconciliation__": {
+        "self_consistency_gap": {
+          "reason": "header footed (subtotal+tax==gross) but sum(line totals) != subtotal",
+          "printed_subtotal": 21.7,
+          "sum_of_line_totals": 26.47,
+          "gap": -4.77
+        }
+      }
     }
   ],
   "declined": [],
