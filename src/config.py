@@ -17,7 +17,7 @@ class AppSettings(BaseSettings):
     
     cloudflare_workers_ai_key: str = Field(default="", validation_alias=AliasChoices("CLOUDFLARE_WORKERS_AI", "CLOUDFLARE_API_KEY"))
     cloudflare_account_id: str = Field(default="", validation_alias="CLOUDFLARE_ACCOUNT_ID")
-    cloudflare_model: str = Field(default="@cf/meta/llama-3.1-8b-instruct", validation_alias="CLOUDFLARE_MODEL")
+    cloudflare_model: str = Field(default="@cf/meta/llama-3.3-70b-instruct-fp8-fast", validation_alias="CLOUDFLARE_MODEL")
 
     model_config = SettingsConfigDict(
         env_file=".env",

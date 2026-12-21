@@ -251,7 +251,8 @@ def call_cloudflare_workers_ai_api(ocr_text: str, filename: str = "") -> tuple[s
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"DOCUMENT TEXT:\n{ocr_text}"}
             ],
-            "temperature": 0.1
+            "temperature": 0.1,
+            "max_tokens": 4096,
         }
     else:
         # Fallback to general AI gateway / direct worker format if account_id is not specified
@@ -262,7 +263,8 @@ def call_cloudflare_workers_ai_api(ocr_text: str, filename: str = "") -> tuple[s
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"DOCUMENT TEXT:\n{ocr_text}"}
             ],
-            "temperature": 0.1
+            "temperature": 0.1,
+            "max_tokens": 4096,
         }
 
     req = urllib.request.Request(
@@ -317,7 +319,7 @@ def provider_model(provider: str) -> str:
 # Default cascade order, cheapest model first. Paid list prices per 1M input/output tokens
 # for the default models in src/config.py, checked 2026-10-02:
 #   OpenRouter  meta-llama/llama-3.2-3b-instruct   $0.05 / $0.33
-#   Cloudflare  @cf/meta/llama-3.1-8b-instruct     $0.282 / $0.827
+#   Cloudflare  @cf/meta/llama-3.3-70b-instruct-fp8-fast  $0.293 / $2.253 (checked 2026-12-21; the 3.1 8B default was retired)
 #   Groq        llama-3.3-70b-versatile            $0.59 / $0.79
 #   Gemini      gemini-3.5-flash                   $0.75 / $4.50
 DEFAULT_PROVIDER_ORDER = ("OpenRouter", "Cloudflare", "Groq", "Gemini")
