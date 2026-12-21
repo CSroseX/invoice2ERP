@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Silverbrook Print",
         "supplier_id": "",
-        "address": "Lindenstrasse 3, 2610 Rodovre, Danmark",
+        "address": "Rua do Ouro 40\n2605 Brondby",
         "vat_id": "DK74347584"
       },
       "buyer": {
@@ -32,7 +32,7 @@
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "Moms",
+          "tax_name": "moms",
           "tax_rate": "25.00",
           "tax_amount": "895.64",
           "tax_type_code": "DK_250_VAT"
@@ -44,7 +44,7 @@
           "item_type": "GOODS",
           "uom": "KG",
           "quantity": "10.00",
-          "unit_price": "",
+          "unit_price": "0.521",
           "total": "5.21",
           "discount": "",
           "discount_percentage": "",
@@ -57,7 +57,7 @@
           "item_type": "GOODS",
           "uom": "KG",
           "quantity": "35.00",
-          "unit_price": "32.427143",
+          "unit_price": "32.427",
           "total": "1134.95",
           "discount": "",
           "discount_percentage": "",
@@ -79,7 +79,20 @@
           "taxes": []
         },
         {
-          "description": "Transport 1. enhed liftbil",
+          "description": "Liftbil, Farligt affald",
+          "item_type": "SERVICE",
+          "uom": "STK",
+          "quantity": "",
+          "unit_price": "",
+          "total": "",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "Transport 1 . enhed liftbil",
           "item_type": "SERVICE",
           "uom": "STK",
           "quantity": "1.00",
@@ -122,7 +135,7 @@
           "item_type": "GOODS",
           "uom": "STK",
           "quantity": "1.00",
-          "unit_price": "355.19",
+          "unit_price": "355.186",
           "total": "355.19",
           "discount": "",
           "discount_percentage": "",
@@ -170,7 +183,7 @@
           "taxes": []
         },
         {
-          "description": "Lejeafregning for februar",
+          "description": "Leje minicont: 660 Itr: mllas",
           "item_type": "SERVICE",
           "uom": "STK",
           "quantity": "1.00",
@@ -196,7 +209,7 @@
           "taxes": []
         },
         {
-          "description": "Leje  Plastfad, 120 Itr:",
+          "description": "Leje Plastfad, 120 Itr:",
           "item_type": "SERVICE",
           "uom": "STK",
           "quantity": "1.00",
@@ -238,18 +251,18 @@
       "__reconciliation__": {
         "line_reconciliations": [
           {
-            "line_index": 1,
-            "field": "unit_price",
-            "before": "32.43",
-            "after": "32.427143",
-            "trigger": "qty*unit_price=1135.05 disagreed with printed line total=1134.95; document's subtotal+tax==gross corroborates the residual"
+            "line_index": 8,
+            "field": "quantity",
+            "before": "",
+            "after": "1.00",
+            "trigger": "printed line total 65.25 / printed unit price 65.25 = 1 exactly"
           },
           {
-            "line_index": 2,
-            "field": "unit_price",
-            "before": "2.63",
-            "after": "2.632",
-            "trigger": "qty*unit_price=263.0 disagreed with printed line total=263.2; document's subtotal+tax==gross corroborates the residual"
+            "line_index": 9,
+            "field": "quantity",
+            "before": "",
+            "after": "1.00",
+            "trigger": "printed line total 119.0 / printed unit price 119.0 = 1 exactly"
           }
         ]
       }

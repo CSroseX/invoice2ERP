@@ -6,12 +6,12 @@
       "invoice_date": "2026-05-05",
       "due_date": "",
       "invoice_type": "INVOICE",
-      "currency": "THB",
+      "currency": "BAHT",
       "supplier": {
-        "name": "Northwind SUPPORT SERVICES (THAILAND) LIMITED",
+        "name": "Ruanvjaiaumi",
         "supplier_id": "",
-        "address": "LauM 8 j1AnsMju JuM 16 Mojiaum 16-103 16-104 16-105, Njwjaa4wiu,71n75 10280",
-        "vat_id": ""
+        "address": "auM 799/124 HuM 3 Mnuauiisnd)",
+        "vat_id": "5901619152"
       },
       "buyer": {
         "company_code": "BOLTGROUP",
@@ -21,28 +21,21 @@
       "payment_term_id": "",
       "po_number": "",
       "po_id": "",
-      "gross_total": "8161.92",
+      "gross_total": "8397.36",
       "subtotal": "7200.00",
       "total_tax_amount": "549.36",
       "discount_amount": "",
       "freight_charges": "",
-      "insurance_charges": "",
-      "extra_charges": "648.00",
+      "insurance_charges": "648.00",
+      "extra_charges": "",
       "excise_duties": "",
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "",
-          "tax_rate": "",
+          "tax_name": "Wat",
+          "tax_rate": "7.00",
           "tax_amount": "549.36",
-          "tax_type_code": ""
-        },
-        {
-          "tax_type": "WITHHOLDING TAX",
-          "tax_name": "",
-          "tax_rate": "-3.00",
-          "tax_amount": "-235.44",
-          "tax_type_code": ""
+          "tax_type_code": "DE_070_VAT"
         }
       ],
       "line_items": [
@@ -51,28 +44,33 @@
           "item_type": "GOODS",
           "uom": "",
           "quantity": "12.00",
-          "unit_price": "",
+          "unit_price": "600.00",
           "total": "7200.00",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []
-        },
-        {
-          "description": "MANAGEMENT FEE",
-          "item_type": "SERVICE",
-          "uom": "",
-          "quantity": "1.00",
-          "unit_price": "648.00",
-          "total": "648.00",
-          "discount": "",
-          "discount_percentage": "9.00",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
         }
-      ]
+      ],
+      "__reconciliation__": {
+        "after_grounding": [
+          {
+            "step": "price_from_total_on_row",
+            "line_index": 0,
+            "field": "unit_price",
+            "before": "",
+            "after": "600.00",
+            "trigger": "printed total / printed quantity, printed on its row"
+          }
+        ]
+      },
+      "__review__": {
+        "needed": true,
+        "reasons": [
+          "balanced_after_repair: price_from_total_on_row"
+        ]
+      }
     }
   ],
   "declined": [],

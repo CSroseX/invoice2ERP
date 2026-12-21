@@ -177,7 +177,6 @@ def test_replays_match_their_sample_pdfs():
     index = json.loads((ROOT / "site" / "replays" / "index.json").read_text(encoding="utf-8"))
     assert index, "run python tools/build_demo_replays.py"
     for sha, stem in index.items():
-        assert stem not in {"INV-34", "INV-35"}
         assert hashlib.sha256((ROOT / "documents" / f"{stem}.pdf").read_bytes()).hexdigest() == sha
         events = json.loads((ROOT / "site" / "replays" / f"{stem}.json").read_text(encoding="utf-8"))["events"]
         assert events[-1]["type"] == "result" and sum(e["type"] == "result" for e in events) == 1

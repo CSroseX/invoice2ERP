@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Northwind Services ZA (Pty) Ltd",
         "supplier_id": "",
-        "address": "Unit 7 Block B, M5 Office Park, Unit 7 , Block B, 1A Bahnhofstrasse 185, Eastman, Kadaka tee 20",
+        "address": "Unit 7 Block B, M5 Office Park, Unit 7, Block B, Eastman, Cape Town, Maitland, Cape Town, 7405",
         "vat_id": "Nog446639440"
       },
       "buyer": {
@@ -22,22 +22,14 @@
       "po_number": "75884754",
       "po_id": "",
       "gross_total": "4683.98",
-      "subtotal": "",
+      "subtotal": "1633.98",
       "total_tax_amount": "169.83",
       "discount_amount": "",
       "freight_charges": "50.00",
       "insurance_charges": "",
       "extra_charges": "",
       "excise_duties": "",
-      "taxes": [
-        {
-          "tax_type": "VAT",
-          "tax_name": "",
-          "tax_rate": "",
-          "tax_amount": "169.83",
-          "tax_type_code": ""
-        }
-      ],
+      "taxes": [],
       "line_items": [
         {
           "description": "Pnp Bananas Box 1 2kg",
@@ -261,7 +253,7 @@
           "taxes": []
         },
         {
-          "description": "Pnp Full Cream Smooth Plain Yoghurt 1kg",
+          "description": "Pnp Full Cream Smooth Plain Yoghurt Ikg",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "2.00",
@@ -326,7 +318,7 @@
           "taxes": []
         },
         {
-          "description": "Little Bee Honey Squeeze Bottle 1kg",
+          "description": "Little Bee Honey Squeeze Bottle Ikg",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "1.00",
@@ -341,7 +333,7 @@
         {
           "description": "Pnp Bakehouse Blueberry Muffins 4 Pack",
           "item_type": "GOODS",
-          "uom": "EA",
+          "uom": "",
           "quantity": "1.00",
           "unit_price": "39.99",
           "total": "39.99",
@@ -377,7 +369,18 @@
           "tax_amount": "",
           "taxes": []
         }
-      ]
+      ],
+      "__reconciliation__": {
+        "line_reconciliations": [
+          {
+            "line_index": 23,
+            "field": "quantity",
+            "before": "",
+            "after": "1.00",
+            "trigger": "printed line total 39.99 / printed unit price 39.99 = 1 exactly"
+          }
+        ]
+      }
     }
   ],
   "declined": [],

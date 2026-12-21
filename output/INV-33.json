@@ -8,9 +8,9 @@
       "invoice_type": "INVOICE",
       "currency": "SGD",
       "supplier": {
-        "name": "AD Notions INT'L PTE, LTD",
+        "name": "AD Notions INT'L Pte LTD",
         "supplier_id": "",
-        "address": "20 Sin Ming Lane, Midview City #08-81, Singapore 573968",
+        "address": "20 Sin Ming Lane Midview City #08-81 Singapore 573968",
         "vat_id": ""
       },
       "buyer": {
@@ -23,25 +23,25 @@
       "po_id": "",
       "gross_total": "250.00",
       "subtotal": "250.00",
-      "total_tax_amount": "0.00",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "total_tax_amount": "",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [],
       "line_items": [
         {
-          "description": "PROJECT Pillar-Signage Panel For Shuttle Service At T2 Coach Bay (Lot No_8)",
+          "description": "PROJECT Pillar Signage Panel For Shuttle Service At T2 Coach Bay (Lot No 8) Process Supply of 2mm thick clear poly-carbonate sheet wth reverse black color base & install onto existing pillar with A3 size digital print Matt lamination onto panel surface. Please note; drilling work is applicable for this job (Day Work): \"Excluding any dismantling work. Panel Size 500mm(W) x 500mm(H)",
           "item_type": "GOODS",
           "uom": "pc",
           "quantity": "1.00",
           "unit_price": "250.00",
           "total": "250.00",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
-          "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
           "taxes": []
         }
       ]

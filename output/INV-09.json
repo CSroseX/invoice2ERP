@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Cloverdale Trading",
         "supplier_id": "",
-        "address": "Gartenweg 13, 10112, Harju county, ESTONIA",
+        "address": "10112, Gartenweg 13 Harju county ESTONIA",
         "vat_id": "EE418070965"
       },
       "buyer": {
@@ -24,11 +24,11 @@
       "gross_total": "37767.32",
       "subtotal": "37767.32",
       "total_tax_amount": "0.00",
-      "discount_amount": "0.00",
-      "freight_charges": "6875.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "40.00",
-      "excise_duties": "31889.09",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [],
       "line_items": [
         {
@@ -38,23 +38,23 @@
           "quantity": "1.00",
           "unit_price": "31889.09",
           "total": "31889.09",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "tax_amount": "",
           "taxes": []
         },
         {
           "description": "Customs VAT",
-          "item_type": "TAX",
+          "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
           "unit_price": "5878.23",
           "total": "5878.23",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "tax_amount": "",
           "taxes": []
         }
       ]

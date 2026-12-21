@@ -8,10 +8,10 @@
       "invoice_type": "CREDIT_MEMO",
       "currency": "EUR",
       "supplier": {
-        "name": "Tavolo",
+        "name": "Tavolo OU",
         "supplier_id": "",
-        "address": "Rua do Ouro 15, 10134 Kesklinna, Tallinn, Harju maakond, Eesti",
-        "vat_id": "78885507"
+        "address": "Tallinn, Harju maakond, Eesti",
+        "vat_id": ""
       },
       "buyer": {
         "company_code": "BOLTGROUP",
@@ -24,15 +24,15 @@
       "gross_total": "400.00",
       "subtotal": "327.87",
       "total_tax_amount": "72.13",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "KM 22%",
+          "tax_name": "",
           "tax_rate": "22.00",
           "tax_amount": "72.13",
           "tax_type_code": "EST_220_VAT"
@@ -40,14 +40,14 @@
       ],
       "line_items": [
         {
-          "description": "Toitlustamine Tavolo",
+          "description": "Toitlustamine Tavolo 11.03.25",
           "item_type": "GOODS",
           "uom": "tk",
           "quantity": "1.00",
-          "unit_price": "327.87",
+          "unit_price": "327.868852",
           "total": "327.87",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
           "tax_amount": "",
           "taxes": []

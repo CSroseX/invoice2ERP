@@ -8,9 +8,9 @@
       "invoice_type": "INVOICE",
       "currency": "ZAR",
       "supplier": {
-        "name": "We Clean It All cc",
+        "name": "Cloverdale Print Ltd",
         "supplier_id": "",
-        "address": "PO Box 5230, Cresta, Johannesburg, Gauteng, 2118, South Africa",
+        "address": "Bahnhofstrasse 9",
         "vat_id": "3590736231"
       },
       "buyer": {
@@ -32,7 +32,7 @@
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "VAT",
+          "tax_name": "",
           "tax_rate": "15.00",
           "tax_amount": "1115.22",
           "tax_type_code": "ZAF_150_VAT"
@@ -40,7 +40,7 @@
       ],
       "line_items": [
         {
-          "description": "Contract Office cleaning Contract",
+          "description": "Item14607 Contract Office cleaning Contract",
           "item_type": "SERVICE",
           "uom": "",
           "quantity": "1.00",

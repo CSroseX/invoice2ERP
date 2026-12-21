@@ -8,9 +8,9 @@
       "invoice_type": "INVOICE",
       "currency": "USD",
       "supplier": {
-        "name": "PECO",
+        "name": "KPG III, LLC.",
         "supplier_id": "",
-        "address": "100 Stevens Dr, A1 1, Lester",
+        "address": "100 Suite Airport 400 KPG III, LLC. 125 Conshohocken, E Elm Street PA 19428",
         "vat_id": ""
       },
       "buyer": {
@@ -22,7 +22,7 @@
       "po_number": "16299",
       "po_id": "",
       "gross_total": "17657.53",
-      "subtotal": "",
+      "subtotal": "17657.53",
       "total_tax_amount": "",
       "discount_amount": "",
       "freight_charges": "",
@@ -35,8 +35,8 @@
           "description": "Electric 04/27/18-05/16/18",
           "item_type": "GOODS",
           "uom": "",
-          "quantity": "1.00",
-          "unit_price": "17657.53",
+          "quantity": "100.00",
+          "unit_price": "176.5753",
           "total": "17657.53",
           "discount": "",
           "discount_percentage": "",
@@ -44,7 +44,18 @@
           "tax_amount": "",
           "taxes": []
         }
-      ]
+      ],
+      "__reconciliation__": {
+        "line_reconciliations": [
+          {
+            "line_index": 0,
+            "field": "unit_price",
+            "before": "176.58",
+            "after": "176.5753",
+            "trigger": "qty*unit_price=17658.0 disagreed with printed line total=17657.53; document's subtotal+tax==gross corroborates the residual"
+          }
+        ]
+      }
     }
   ],
   "declined": [],

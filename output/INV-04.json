@@ -21,7 +21,7 @@
       "payment_term_id": "",
       "po_number": "",
       "po_id": "",
-      "gross_total": "6620.55",
+      "gross_total": "19730.55",
       "subtotal": "17157.00",
       "total_tax_amount": "2573.55",
       "discount_amount": "",
@@ -41,7 +41,7 @@
       "line_items": [
         {
           "description": "Standard Criminal Verification",
-          "item_type": "GOODS",
+          "item_type": "SERVICE",
           "uom": "",
           "quantity": "133.00",
           "unit_price": "129.00",

@@ -2,15 +2,15 @@
   "file": "HLD-10.pdf",
   "payables": [
     {
-      "invoice_number": "10134",
+      "invoice_number": "",
       "invoice_date": "2026-05-07",
       "due_date": "2026-06-04",
       "invoice_type": "INVOICE",
       "currency": "EUR",
       "supplier": {
-        "name": "Speedwell Estonia AS",
+        "name": "Northwind Operations OU",
         "supplier_id": "",
-        "address": "High Street 36, 75310 Harju maakond, Eesti",
+        "address": "UivA Tv 5, 10134",
         "vat_id": ""
       },
       "buyer": {
@@ -27,24 +27,16 @@
       "discount_amount": "",
       "freight_charges": "",
       "insurance_charges": "",
-      "extra_charges": "66.36",
+      "extra_charges": "",
       "excise_duties": "",
-      "taxes": [
-        {
-          "tax_type": "VAT",
-          "tax_name": "KM",
-          "tax_rate": "24.00",
-          "tax_amount": "30.54",
-          "tax_type_code": "EST_240_VAT"
-        }
-      ],
+      "taxes": [],
       "line_items": [
         {
-          "description": "Teenuse liik",
+          "description": "Stk-EEO03-26-00182",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "4.00",
-          "unit_price": "24.1825",
+          "unit_price": "65.26",
           "total": "96.73",
           "discount": "",
           "discount_percentage": "",
@@ -53,12 +45,12 @@
           "taxes": []
         },
         {
-          "description": "Teenuse liik",
+          "description": "StK-EEO03-26 00158 22 04-26",
           "item_type": "GOODS",
           "uom": "",
-          "quantity": "3.00",
-          "unit_price": "52.593333",
-          "total": "157.78",
+          "quantity": "17.00",
+          "unit_price": "35.41",
+          "total": "60.77",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -66,12 +58,12 @@
           "taxes": []
         },
         {
-          "description": "FUEL",
-          "item_type": "SERVICE",
+          "description": "STK-EE003-26-00180",
+          "item_type": "GOODS",
           "uom": "",
-          "quantity": "1.00",
-          "unit_price": "64.04",
-          "total": "64.04",
+          "quantity": "4.00",
+          "unit_price": "25.18",
+          "total": "42.89",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -79,12 +71,25 @@
           "taxes": []
         },
         {
-          "description": "PLUS",
-          "item_type": "SERVICE",
+          "description": "STK-EEO03-26-00187",
+          "item_type": "GOODS",
           "uom": "",
-          "quantity": "1.00",
-          "unit_price": "2.32",
-          "total": "2.32",
+          "quantity": "17.00",
+          "unit_price": "31.77",
+          "total": "54.12",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "UMARDAMINE",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "0.01",
+          "unit_price": "0.01",
+          "total": "0.01",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -93,27 +98,11 @@
         }
       ],
       "__reconciliation__": {
-        "line_reconciliations": [
-          {
-            "line_index": 0,
-            "field": "unit_price",
-            "before": "65.26",
-            "after": "24.1825",
-            "trigger": "qty*unit_price=261.04 disagreed with printed line total=96.73; document's subtotal+tax==gross corroborates the residual"
-          },
-          {
-            "line_index": 1,
-            "field": "unit_price",
-            "before": "38.00",
-            "after": "52.593333",
-            "trigger": "qty*unit_price=114.0 disagreed with printed line total=157.78; document's subtotal+tax==gross corroborates the residual"
-          }
-        ],
         "self_consistency_gap": {
           "reason": "header footed (subtotal+tax==gross) but sum(line totals) != subtotal",
           "printed_subtotal": 223.98,
-          "sum_of_line_totals": 320.87,
-          "gap": -96.89
+          "sum_of_line_totals": 254.52,
+          "gap": -30.54
         }
       }
     }

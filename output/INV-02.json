@@ -10,7 +10,7 @@
       "supplier": {
         "name": "Meridian Logistics OU",
         "supplier_id": "",
-        "address": "Avenida Central 22, 50106 Tartu linn, Estonia",
+        "address": "Avenida Central 22 50106 Tartu linn Estonia",
         "vat_id": ""
       },
       "buyer": {
@@ -19,7 +19,7 @@
         "location_code": "LOC_EE_001"
       },
       "payment_term_id": "Net_14",
-      "po_number": "#2287",
+      "po_number": "2287",
       "po_id": "",
       "gross_total": "608.23",
       "subtotal": "490.51",
@@ -32,17 +32,17 @@
       "taxes": [
         {
           "tax_type": "VAT",
-          "tax_name": "",
-          "tax_rate": "20.00",
+          "tax_name": "Kaibemaks",
+          "tax_rate": "24.00",
           "tax_amount": "117.72",
-          "tax_type_code": "GB_200_VAT"
+          "tax_type_code": "EST_240_VAT"
         }
       ],
       "line_items": [
         {
           "description": "Led Bar FOS Luminus BAR",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "9.00",
           "unit_price": "6.00",
           "total": "54.00",
@@ -55,7 +55,7 @@
         {
           "description": "Meremiin ADJ Starburst",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "1.00",
           "unit_price": "10.00",
           "total": "10.00",
@@ -68,7 +68,7 @@
         {
           "description": "Pioneer CDJ-3000",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "2.00",
           "unit_price": "45.00",
           "total": "90.00",
@@ -81,7 +81,7 @@
         {
           "description": "Pioneer DJM-900 NXS2 mixer",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "1.00",
           "unit_price": "45.00",
           "total": "45.00",
@@ -92,9 +92,9 @@
           "taxes": []
         },
         {
-          "description": "DJ laud 2m x 0,5m",
+          "description": "DJ laud 2m x 0,Sm h-Im Kaasas must seelik",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "1 paev",
           "quantity": "1.00",
           "unit_price": "18.00",
           "total": "18.00",
@@ -107,7 +107,7 @@
         {
           "description": "Aktiivkolar Veritas 8000 komplekt",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "1.00",
           "unit_price": "103.60",
           "total": "103.60",
@@ -118,64 +118,12 @@
           "taxes": []
         },
         {
-          "description": "Aktiivkolar NOVA Veritas 12",
+          "description": "XLR kaabel 1Om",
           "item_type": "GOODS",
-          "uom": "",
-          "quantity": "2.00",
-          "unit_price": "20.00",
-          "total": "",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        },
-        {
-          "description": "Aktiivsubwoofer Nova Veritas 18S",
-          "item_type": "GOODS",
-          "uom": "",
-          "quantity": "2.00",
-          "unit_price": "28.00",
-          "total": "",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        },
-        {
-          "description": "Toitejuhe",
-          "item_type": "GOODS",
-          "uom": "",
-          "quantity": "4.00",
-          "unit_price": "0.10",
-          "total": "",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        },
-        {
-          "description": "Kolari statiiv K&M ring lock vahepost (pikk)",
-          "item_type": "GOODS",
-          "uom": "",
-          "quantity": "2.00",
-          "unit_price": "3.60",
-          "total": "",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        },
-        {
-          "description": "XLR kaabel 1m",
-          "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "2.00",
           "unit_price": "0.00",
-          "total": "0.00",
+          "total": "",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -185,10 +133,10 @@
         {
           "description": "XLR kaabel 3m",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "2.00",
           "unit_price": "0.00",
-          "total": "0.00",
+          "total": "",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -196,12 +144,12 @@
           "taxes": []
         },
         {
-          "description": "Pikendusjuhe 5m",
+          "description": "Pikendusjuhe Sm",
           "item_type": "GOODS",
-          "uom": "",
+          "uom": "24 tundi",
           "quantity": "3.00",
           "unit_price": "0.00",
-          "total": "0.00",
+          "total": "",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -210,8 +158,8 @@
         },
         {
           "description": "Linnasisene transport",
-          "item_type": "SERVICE",
-          "uom": "",
+          "item_type": "FREIGHT",
+          "uom": "Fikseeritud",
           "quantity": "1.00",
           "unit_price": "50.00",
           "total": "50.00",
@@ -224,7 +172,7 @@
         {
           "description": "Tehnik",
           "item_type": "SERVICE",
-          "uom": "",
+          "uom": "3 tundi",
           "quantity": "2.00",
           "unit_price": "84.00",
           "total": "168.00",
@@ -236,11 +184,29 @@
         }
       ],
       "__reconciliation__": {
+        "uncharged_components": [
+          {
+            "description": "Aktiivkolar NOVA Veritas 12",
+            "reason": "no printed amount; the lines with amounts already add up to the printed subtotal"
+          },
+          {
+            "description": "Aktiivsubwoofer Nova Veritas 18S",
+            "reason": "no printed amount; the lines with amounts already add up to the printed subtotal"
+          },
+          {
+            "description": "Toitejuhe",
+            "reason": "no printed amount; the lines with amounts already add up to the printed subtotal"
+          },
+          {
+            "description": "Kolari statiiv K&M ring lock vahepost (pikk)",
+            "reason": "no printed amount; the lines with amounts already add up to the printed subtotal"
+          }
+        ],
         "self_consistency_gap": {
           "reason": "header footed (subtotal+tax==gross) but sum(line totals) != subtotal",
           "printed_subtotal": 490.51,
-          "sum_of_line_totals": 642.2,
-          "gap": -151.69
+          "sum_of_line_totals": 538.6,
+          "gap": -48.09
         }
       }
     }

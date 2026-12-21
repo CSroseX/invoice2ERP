@@ -3,14 +3,14 @@
   "payables": [
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "EUR",
       "supplier": {
         "name": "Novatek US LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Redwater Mobility BV\nAvenida Central 455\n1950 KRAAINEM\nBELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -22,7 +22,7 @@
       "po_number": "",
       "po_id": "",
       "gross_total": "37534.94",
-      "subtotal": "",
+      "subtotal": "37534.94",
       "total_tax_amount": "",
       "discount_amount": "",
       "freight_charges": "",
@@ -32,7 +32,7 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "REA DIAG POLY CHAIN",
+          "description": "REA DIAG POLY CHAIN REACT.",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "2.00",
@@ -45,7 +45,7 @@
           "taxes": []
         },
         {
-          "description": "REA DIAG, POLY CHAIN",
+          "description": "REA DIAG, POLY CHAIN REACT ,",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "1.00",
@@ -58,7 +58,7 @@
           "taxes": []
         },
         {
-          "description": "PLSTS GSKTS, WASHERS,",
+          "description": "PLSTS GSKTS, WASHERS, KTHE",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "3.00",
@@ -71,7 +71,7 @@
           "taxes": []
         },
         {
-          "description": "pTHPLSTIC MAT,OTH;",
+          "description": "pTHPLSTIC MAT,OTH; pTH,OTH",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "8.00",
@@ -84,7 +84,7 @@
           "taxes": []
         },
         {
-          "description": "KLASSWARE LABHYG.",
+          "description": "KLASSWARE LABHYG. PHARMOTH",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "8.00",
@@ -97,7 +97,7 @@
           "taxes": []
         },
         {
-          "description": "FILTIPURIF MACH PARTS,",
+          "description": "FILTIPURIF MACH PARTS, bTH,",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "1.00",
@@ -110,7 +110,7 @@
           "taxes": []
         },
         {
-          "description": "FLOUR MILL AND GRAIN",
+          "description": "FLOUR MILL AND GRAIN MILL",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "2.00",
@@ -123,7 +123,7 @@
           "taxes": []
         },
         {
-          "description": "pTH PRTSMMECH APPS,WI",
+          "description": "pTH PRTSMMECH APPS,WI IND F",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "1.00",
@@ -136,7 +136,7 @@
           "taxes": []
         },
         {
-          "description": "PTH PRTSMMECH APPS,WI",
+          "description": "PTH PRTSMMECH APPS,WI IND F",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "1.00",
@@ -149,7 +149,7 @@
           "taxes": []
         },
         {
-          "description": "[TUNGSTEN HALGN",
+          "description": "TUNGSTEN HALGN LMP<=1OOV,OTHER",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "2.00",
@@ -162,7 +162,7 @@
           "taxes": []
         },
         {
-          "description": "[LTRAVIOLET LAMP",
+          "description": "ULTRAVIOLET LAMP",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "7.00",
@@ -188,7 +188,7 @@
           "taxes": []
         },
         {
-          "description": "ELNDLEEBBN",
+          "description": "ELNDLEEBBN TERSIG",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "1.00",
@@ -201,7 +201,7 @@
           "taxes": []
         },
         {
-          "description": "ELNDLEEBBN",
+          "description": "ELNDLEEBBN TERSIG",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "1.00",
@@ -214,7 +214,7 @@
           "taxes": []
         },
         {
-          "description": "PRT ELEC",
+          "description": "PRT ELEC INSTRUMENT,902720",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "2.00",
@@ -227,7 +227,7 @@
           "taxes": []
         },
         {
-          "description": "PRT ELEC",
+          "description": "PRT ELEC INSTRUMENT,902720",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "2.00",
@@ -240,7 +240,7 @@
           "taxes": []
         },
         {
-          "description": "PRT ELEC",
+          "description": "PRT ELEC IINSTRUMENT,902720",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "8.00",
@@ -253,7 +253,7 @@
           "taxes": []
         },
         {
-          "description": "PRT ELEC",
+          "description": "PRT ELEC INSTRUMENT,902730",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "2.00",
@@ -266,7 +266,7 @@
           "taxes": []
         },
         {
-          "description": "PT ELC INST,",
+          "description": "PT ELC INST , bT,902720/30/5",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "8.00",
@@ -279,7 +279,7 @@
           "taxes": []
         },
         {
-          "description": "PT ELC INST,",
+          "description": "PT ELC INST , bT,902720/30/5",
           "item_type": "GOODS",
           "uom": "EA",
           "quantity": "6.00",
@@ -292,7 +292,7 @@
           "taxes": []
         },
         {
-          "description": "PT ELC INST,",
+          "description": "PT ELC INST , JT,902720/30/5",
           "item_type": "GOODS",
           "uom": "PC",
           "quantity": "2.00",
@@ -304,11 +304,19 @@
           "tax_amount": "",
           "taxes": []
         }
-      ]
+      ],
+      "__reconciliation__": {
+        "self_consistency_gap": {
+          "reason": "header footed (subtotal+tax==gross) but sum(line totals) != subtotal",
+          "printed_subtotal": 37534.94,
+          "sum_of_line_totals": 38184.94,
+          "gap": -650.0
+        }
+      }
     },
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "TRY",
@@ -328,7 +336,7 @@
       "po_id": "",
       "gross_total": "1872.11",
       "subtotal": "1872.11",
-      "total_tax_amount": "",
+      "total_tax_amount": "0.00",
       "discount_amount": "",
       "freight_charges": "",
       "insurance_charges": "",
@@ -337,9 +345,9 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "Ref. sample Glutomatic",
+          "description": "PER21O1O8B Ref. sample Glutomatic EAR99 SE HTS US: 3822190080 REA DIAG,POLY CHAIN REACT, HTS EU: 38221900 Diagnostic or laboratory lreagents on a backing, prepared diagnostic or Ilaboratory reagents whether or not on a backing, whether or not put up in the form of kits; Other",
           "item_type": "GOODS",
-          "uom": "KG",
+          "uom": "",
           "quantity": "1.00",
           "unit_price": "1872.11",
           "total": "1872.11",
@@ -360,7 +368,7 @@
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455 1950 KRAAINEM BELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -373,65 +381,65 @@
       "po_id": "",
       "gross_total": "1628.16",
       "subtotal": "1628.16",
-      "total_tax_amount": "0.00",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "total_tax_amount": "",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [],
       "line_items": [
         {
-          "description": "Vial Diffuser Molding",
+          "description": "N6101276 Vial Diffuser Molding",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "8.00",
           "unit_price": "61.92",
           "total": "495.36",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
-          "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
           "taxes": []
         },
         {
-          "description": "713 mm Black Plastic Screw Cap",
+          "description": "[09923032 713 mm Black Plastic Screw Cap",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "8.00",
           "unit_price": "73.46",
           "total": "587.68",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
-          "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
           "taxes": []
         },
         {
-          "description": "4 mL Clr Scr Vial 15 x 45 13-425 PER PC:",
+          "description": "[09923031 4 mL Clr Scr Vial 15 x 45 13-425 PER PC:",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "8.00",
           "unit_price": "68.14",
           "total": "545.12",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
-          "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
           "taxes": []
         }
       ]
     },
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "TRY",
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455\n1950 KRAAINEM\nBELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -444,7 +452,7 @@
       "po_id": "",
       "gross_total": "92366.96",
       "subtotal": "92366.96",
-      "total_tax_amount": "",
+      "total_tax_amount": "0.00",
       "discount_amount": "",
       "freight_charges": "",
       "insurance_charges": "",
@@ -455,179 +463,10 @@
         {
           "description": "PFA-ST Nebulizer for prepFAST",
           "item_type": "GOODS",
-          "uom": "TRY",
+          "uom": "",
           "quantity": "2.00",
           "unit_price": "46183.48",
           "total": "92366.96",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        }
-      ]
-    },
-    {
-      "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
-      "due_date": "",
-      "invoice_type": "INVOICE",
-      "currency": "TRY",
-      "supplier": {
-        "name": "Novatek US: LLC",
-        "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
-        "vat_id": "BE2480635349"
-      },
-      "buyer": {
-        "company_code": "BOLTGROUP",
-        "business_unit_code": "GH001",
-        "location_code": "LOC_GH_001"
-      },
-      "payment_term_id": "",
-      "po_number": "5505419739/5229131",
-      "po_id": "",
-      "gross_total": "54520.96",
-      "subtotal": "54520.96",
-      "total_tax_amount": "",
-      "discount_amount": "",
-      "freight_charges": "",
-      "insurance_charges": "",
-      "extra_charges": "",
-      "excise_duties": "",
-      "taxes": [],
-      "line_items": [
-        {
-          "description": "Nickel Skimmer Cone for NexION",
-          "item_type": "GOODS",
-          "uom": "",
-          "quantity": "1.00",
-          "unit_price": "19585.68",
-          "total": "19585.68",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        },
-        {
-          "description": "HyperSkimmer Cone for NexION",
-          "item_type": "GOODS",
-          "uom": "",
-          "quantity": "2.00",
-          "unit_price": "",
-          "total": "72132.64",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        },
-        {
-          "description": "Nickel Sampler Cone for NexION",
-          "item_type": "GOODS",
-          "uom": "",
-          "quantity": "1.00",
-          "unit_price": "22802.64",
-          "total": "22802.64",
-          "discount": "",
-          "discount_percentage": "",
-          "tax_rate": "",
-          "tax_amount": "",
-          "taxes": []
-        }
-      ],
-      "__reconciliation__": {
-        "self_consistency_gap": {
-          "reason": "header footed (subtotal+tax==gross) but sum(line totals) != subtotal",
-          "printed_subtotal": 54520.96,
-          "sum_of_line_totals": 114520.95999999999,
-          "gap": -60000.0
-        }
-      }
-    },
-    {
-      "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
-      "due_date": "",
-      "invoice_type": "INVOICE",
-      "currency": "TRY",
-      "supplier": {
-        "name": "Novatek US: LLC",
-        "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
-        "vat_id": "BE2480635349"
-      },
-      "buyer": {
-        "company_code": "BOLTGROUP",
-        "business_unit_code": "GH001",
-        "location_code": "LOC_GH_001"
-      },
-      "payment_term_id": "",
-      "po_number": "5505416600/66690602",
-      "po_id": "",
-      "gross_total": "",
-      "subtotal": "",
-      "total_tax_amount": "0.00",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
-      "taxes": [],
-      "line_items": [
-        {
-          "description": "OEM- Deuterium lamp",
-          "item_type": "GOODS",
-          "uom": "TRY",
-          "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
-          "tax_rate": "0.00",
-          "tax_amount": "0.00",
-          "taxes": []
-        }
-      ]
-    },
-    {
-      "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
-      "due_date": "",
-      "invoice_type": "INVOICE",
-      "currency": "TRY",
-      "supplier": {
-        "name": "Novatek US: LLC",
-        "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
-        "vat_id": "BE2480635349"
-      },
-      "buyer": {
-        "company_code": "BOLTGROUP",
-        "business_unit_code": "GH001",
-        "location_code": "LOC_GH_001"
-      },
-      "payment_term_id": "",
-      "po_number": "5505419906/5229766",
-      "po_id": "",
-      "gross_total": "",
-      "subtotal": "",
-      "total_tax_amount": "",
-      "discount_amount": "",
-      "freight_charges": "",
-      "insurance_charges": "",
-      "extra_charges": "",
-      "excise_duties": "",
-      "taxes": [],
-      "line_items": [
-        {
-          "description": "MPLC Concept Holder, 10 cm",
-          "item_type": "GOODS",
-          "uom": "KG",
-          "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -654,9 +493,178 @@
         "location_code": "LOC_GH_001"
       },
       "payment_term_id": "",
+      "po_number": "5505419739/5229131",
+      "po_id": "",
+      "gross_total": "54520.96",
+      "subtotal": "54520.96",
+      "total_tax_amount": "0.00",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
+      "taxes": [],
+      "line_items": [
+        {
+          "description": "W1026356 Nickel Skimmer Cone for NexION EAR99 CA HTS US: 9027905695 PT ELC INST, OT,902720/30/5 HTS EU: 90279000 Microtomes; parts and accessories",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "",
+          "unit_price": "4896.42",
+          "total": "19585.68",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "W1033995 HyperSkimmer Cone for NexION EAR99 CA HTS US: 9027905695 PT ELC INST , OT,902720/30/5 HTS EU: 90279000 Microtomes; parts and accessories",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "",
+          "unit_price": "3033.16",
+          "total": "72132.64",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "W1033612 Nickel Sampler Cone for NexION EAR99 US HTS US: 9027905695 PT ELC INST, OT,902720/30/5 HTS EU: 90279000 Microtomes; parts and accessories",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "",
+          "unit_price": "5700.66",
+          "total": "22802.64",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        }
+      ],
+      "__reconciliation__": {
+        "self_consistency_gap": {
+          "reason": "header footed (subtotal+tax==gross) but sum(line totals) != subtotal",
+          "printed_subtotal": 54520.96,
+          "sum_of_line_totals": 114520.95999999999,
+          "gap": -60000.0
+        }
+      }
+    },
+    {
+      "invoice_number": "554701215",
+      "invoice_date": "2026-06-01",
+      "due_date": "",
+      "invoice_type": "INVOICE",
+      "currency": "TRY",
+      "supplier": {
+        "name": "Novatek US: LLC",
+        "supplier_id": "",
+        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "vat_id": "BE2480635349"
+      },
+      "buyer": {
+        "company_code": "BOLTGROUP",
+        "business_unit_code": "GH001",
+        "location_code": "LOC_GH_001"
+      },
+      "payment_term_id": "",
+      "po_number": "5505416600/66690602",
+      "po_id": "",
+      "gross_total": "16500.40",
+      "subtotal": "16500.40",
+      "total_tax_amount": "",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
+      "taxes": [],
+      "line_items": [
+        {
+          "description": "OEM- Deuterium lamp ULTRAVIOLET LAMP",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "1.00",
+          "unit_price": "16500.40",
+          "total": "16500.40",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        }
+      ]
+    },
+    {
+      "invoice_number": "554701215",
+      "invoice_date": "2026-06-01",
+      "due_date": "",
+      "invoice_type": "INVOICE",
+      "currency": "TRY",
+      "supplier": {
+        "name": "Novatek US: LLC",
+        "supplier_id": "",
+        "address": "Avenida Central 455\n1950 KRAAINEM\nBELGIUM",
+        "vat_id": "BE2480635349"
+      },
+      "buyer": {
+        "company_code": "BOLTGROUP",
+        "business_unit_code": "GH001",
+        "location_code": "LOC_GH_001"
+      },
+      "payment_term_id": "",
+      "po_number": "5505419906/5229766",
+      "po_id": "",
+      "gross_total": "8202.20",
+      "subtotal": "8202.20",
+      "total_tax_amount": "",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
+      "taxes": [],
+      "line_items": [
+        {
+          "description": "107150014 MPLC Concept Holder, 10 cm\nEAR99 US\nHTS US: 8421990180 FILTIPURIF MACH\nPARTS,OTH;\nHTS EU: 84219990 Other",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "1.00",
+          "unit_price": "8202.20",
+          "total": "8202.20",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        }
+      ]
+    },
+    {
+      "invoice_number": "554701215",
+      "invoice_date": "2026-06-01",
+      "due_date": "",
+      "invoice_type": "INVOICE",
+      "currency": "TRY",
+      "supplier": {
+        "name": "Novatek US: LLC",
+        "supplier_id": "",
+        "address": "Avenida Central 455 1950 KRAAINEM BELGIUM",
+        "vat_id": "BE2480635349"
+      },
+      "buyer": {
+        "company_code": "BOLTGROUP",
+        "business_unit_code": "GH001",
+        "location_code": "LOC_GH_001"
+      },
+      "payment_term_id": "",
       "po_number": "5505419741/5229612",
       "po_id": "",
-      "gross_total": "",
+      "gross_total": "34982.89",
       "subtotal": "",
       "total_tax_amount": "",
       "discount_amount": "",
@@ -667,7 +675,7 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "Titanium 1,000 ug/mL HZOfTr HF ICP 125mL",
+          "description": "Titanium 1,000 ug/mL HZOfTr HF ICP 125mL HTS US: 3822190080 REA DIAG,POLY CHAIN REACT , HTS EU: 38221900 Diagnostic or laboratory lreagents on a backing, prepared diagnostic or llaboratory reagents whether or not on a backing, whether or not put up in the form of kits; Other",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
@@ -680,12 +688,12 @@
           "taxes": []
         },
         {
-          "description": "Hybrid XLT 3-Slot Organics Torch Avio",
+          "description": "Hybrid XLT 3-Slot Organics Torch Avio HTS US: 9027905630 PRT ELEC INSTRUMENT,902730 HTS EU: 90279000 Microtomes; parts and accessories",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "2.00",
-          "unit_price": "",
-          "total": "",
+          "unit_price": "20761.88",
+          "total": "710380.94",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -693,12 +701,12 @@
           "taxes": []
         },
         {
-          "description": "PFA-ST MicroFiow Nebullzer for Optima",
+          "description": "PFA-ST MicroFiow Nebullzer for Optima HTS US: 8479909596 OTH PRTSIMECH APPS, WIIND F HTS EU: 84799070 Other; Other",
           "item_type": "GOODS",
           "uom": "",
-          "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
+          "quantity": "",
+          "unit_price": "73152.75",
+          "total": "713152.75",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -706,7 +714,7 @@
           "taxes": []
         },
         {
-          "description": "STD PHOSPHORUS 1000 HGMML 125ML",
+          "description": "STD PHOSPHORUS 1000 HGMML 125ML HTS US: 3822190080 READIAG,POLY CHAIN REACT, HTS EU: 38221900 Diagnostic or laboratory (reagents on a backing; prepared diagnostic or llaboratory reagents whether or not on a backing, whether or not put up in the form of kits; Other",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
@@ -718,11 +726,29 @@
           "tax_amount": "",
           "taxes": []
         }
-      ]
+      ],
+      "__reconciliation__": {
+        "line_reconciliations": [
+          {
+            "line_index": 0,
+            "field": "quantity",
+            "before": "",
+            "after": "1.00",
+            "trigger": "printed line total 360.8 / printed unit price 360.8 = 1 exactly"
+          },
+          {
+            "line_index": 3,
+            "field": "quantity",
+            "before": "",
+            "after": "1.00",
+            "trigger": "printed line total 707.46 / printed unit price 707.46 = 1 exactly"
+          }
+        ]
+      }
     },
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "TRY",
@@ -751,9 +777,9 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "KIT SQ8 HEADAMP",
+          "description": "KIT SQ8 HEADAMP EAR99 US HTS US: 9027905695 PT ELC INST, OT,902720/30/5 HTS EU: 90279000 Microtomes; parts and accessories",
           "item_type": "GOODS",
-          "uom": "KG",
+          "uom": "",
           "quantity": "2.00",
           "unit_price": "11483.22",
           "total": "22966.44",
@@ -767,14 +793,14 @@
     },
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "TRY",
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455 1950 KRAAINEM BELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -787,7 +813,7 @@
       "po_id": "",
       "gross_total": "28031.70",
       "subtotal": "28031.70",
-      "total_tax_amount": "",
+      "total_tax_amount": "0.00",
       "discount_amount": "",
       "freight_charges": "",
       "insurance_charges": "",
@@ -796,9 +822,9 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "GASKET",
+          "description": "GASKET EAR99 SG HTS US: 3926904590 PLSTS GSKTS, WASHERS, OTHE HTS EU: 39269097 Other",
           "item_type": "GOODS",
-          "uom": "KG",
+          "uom": "",
           "quantity": "3.00",
           "unit_price": "1533.74",
           "total": "4601.22",
@@ -809,9 +835,9 @@
           "taxes": []
         },
         {
-          "description": "HS-40 SS Needle",
+          "description": "HS-40 SS Needle EAR99 DE HTS US: 9027905625 PRT ELEC INSTRUMENT,902720 HTS EU: 90279000 Microtomes; parts and accessories",
           "item_type": "GOODS",
-          "uom": "KG",
+          "uom": "",
           "quantity": "2.00",
           "unit_price": "11715.24",
           "total": "23430.48",
@@ -825,14 +851,14 @@
     },
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "TRY",
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455\n1950 KRAAINEM\nBELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -845,7 +871,7 @@
       "po_id": "",
       "gross_total": "21865.82",
       "subtotal": "21865.82",
-      "total_tax_amount": "",
+      "total_tax_amount": "0.00",
       "discount_amount": "",
       "freight_charges": "",
       "insurance_charges": "",
@@ -854,9 +880,9 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "BRAZE ASSY ASXL CHARCOAL TRAP",
+          "description": "BRAZE ASSY ASXL CHARCOAL TRAP\nHTS US: 9027905625 PRT ELEC\nINSTRUMENT,902720\nHTS EU: 90279000 Microtomes; parts and\naccessories",
           "item_type": "GOODS",
-          "uom": "KG",
+          "uom": "",
           "quantity": "2.00",
           "unit_price": "10932.91",
           "total": "21865.82",
@@ -877,7 +903,7 @@
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455\n1950 KRAAINEM\nBELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -888,8 +914,8 @@
       "payment_term_id": "",
       "po_number": "5505417511/5228031",
       "po_id": "",
-      "gross_total": "",
-      "subtotal": "",
+      "gross_total": "1049579.86",
+      "subtotal": "1049579.86",
       "total_tax_amount": "",
       "discount_amount": "",
       "freight_charges": "",
@@ -899,12 +925,12 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "Avio 220 Max Base Instrument",
+          "description": "Avio 220 Max Base Instrument\nHTS US: 9027304080 ELNDLEEBBN\nSPECTROMETERSIG\nHTS EU: 90273000 Spectrometers ,\nspectrophotometers and spectrographs using\noptical radiation (UV , visible, IR)",
           "item_type": "GOODS",
-          "uom": "KG",
+          "uom": "SG",
           "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
+          "unit_price": "1049579.86",
+          "total": "1049579.86",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -922,7 +948,7 @@
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455 1950 KRAAINEM BELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -944,11 +970,11 @@
       "taxes": [],
       "line_items": [
         {
-          "description": "IOOOuL wide bore tips , QTY 2304",
+          "description": "6001609 IOOOuL wide bore tips , QTY 2304",
           "item_type": "GOODS",
-          "uom": "TRY",
-          "quantity": "2304.00",
-          "unit_price": "2.533876",
+          "uom": "",
+          "quantity": "",
+          "unit_price": "",
           "total": "5838.05",
           "discount": "",
           "discount_percentage": "",
@@ -956,29 +982,18 @@
           "tax_amount": "",
           "taxes": []
         }
-      ],
-      "__reconciliation__": {
-        "line_reconciliations": [
-          {
-            "line_index": 0,
-            "field": "unit_price",
-            "before": "5838.05",
-            "after": "2.533876",
-            "trigger": "qty*unit_price=13450867.2 disagreed with printed line total=5838.05; document's subtotal+tax==gross corroborates the residual"
-          }
-        ]
-      }
+      ]
     },
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "TRY",
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455\n1950 KRAAINEM\nBELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -989,54 +1004,54 @@
       "payment_term_id": "",
       "po_number": "5505419742/5229609",
       "po_id": "",
-      "gross_total": "",
-      "subtotal": "",
+      "gross_total": "18746.97",
+      "subtotal": "18746.97",
       "total_tax_amount": "0.00",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [],
       "line_items": [
         {
-          "description": "ELP UV Lamp Complete",
+          "description": "ELP UV Lamp Complete\nHTS US: 8539490040  ULTRAVIOLET LAMP\nHTS EU: 85394900   Ultraviolet or infra-red lamps;\narc lamps: Other",
           "item_type": "GOODS",
-          "uom": "TRY",
+          "uom": "",
           "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
-          "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "unit_price": "13334.17",
+          "total": "13334.17",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
           "taxes": []
         },
         {
-          "description": "Tungsten Halogen Lamp Assembly",
+          "description": "Tungsten Halogen Lamp Assembly\nHTS US: 8539212080  TUNGSTEN HALGN\nLMP<=1OOV.OTHER\nHTS EU: 85392198  Other; for a voltage; Not\nexceeding 100 V",
           "item_type": "GOODS",
-          "uom": "TRY",
+          "uom": "",
           "quantity": "2.00",
-          "unit_price": "",
-          "total": "",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
-          "tax_rate": "0.00",
-          "tax_amount": "0.00",
+          "unit_price": "2706.40",
+          "total": "5412.80",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
           "taxes": []
         }
       ]
     },
     {
       "invoice_number": "554701215",
-      "invoice_date": "2026-01-06",
+      "invoice_date": "2026-06-01",
       "due_date": "",
       "invoice_type": "INVOICE",
       "currency": "TRY",
       "supplier": {
         "name": "Novatek US: LLC",
         "supplier_id": "",
-        "address": "Avenida Central 455, 1950 KRAAINEM, BELGIUM",
+        "address": "Avenida Central 455\n1950 KRAAINEM\nBELGIUM",
         "vat_id": "BE2480635349"
       },
       "buyer": {
@@ -1047,53 +1062,53 @@
       "payment_term_id": "",
       "po_number": "5505420084",
       "po_id": "",
-      "gross_total": "",
-      "subtotal": "",
+      "gross_total": "532370.06",
+      "subtotal": "532370.06",
       "total_tax_amount": "0.00",
-      "discount_amount": "0.00",
-      "freight_charges": "0.00",
-      "insurance_charges": "0.00",
-      "extra_charges": "0.00",
-      "excise_duties": "0.00",
+      "discount_amount": "",
+      "freight_charges": "",
+      "insurance_charges": "",
+      "extra_charges": "",
+      "excise_duties": "",
       "taxes": [],
       "line_items": [
         {
-          "description": "GLUTOMATIC 2000 100-240V 50-60Hz",
+          "description": "GLUTOMATIC 2000 100-240V 50-60Hz\nHTS US: 8437800010 FLOUR MILL AND GRAIN\nMILL\nHTS EU: 84378000 Other machinery",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "unit_price": "239833.40",
+          "total": "239833.40",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
-          "tax_amount": "0.00",
+          "tax_amount": "",
           "taxes": []
         },
         {
-          "description": "CENTRIFUG 2010 100-240V 50-60HZ",
+          "description": "CENTRIFUG 2010 100-240V 50-60HZ\nHTS US: 8437800010 FLOUR MILL AND GRAIN\nMILL\nHTS EU: 84378000 Other machinery",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "unit_price": "73083.50",
+          "total": "73083.50",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
-          "tax_amount": "0.00",
+          "tax_amount": "",
           "taxes": []
         },
         {
-          "description": "LactoScope 300",
+          "description": "LactoScope 300\nHTS US: 9027304080 ELNDLEEBBN\nSPECTROMETERSIG\nHTS EU: 90273000 Spectrometers ,\nspectrophotometers and spectrographs using\noptical radiation (UV , visible, IR)",
           "item_type": "GOODS",
           "uom": "",
           "quantity": "1.00",
-          "unit_price": "",
-          "total": "",
-          "discount": "0.00",
-          "discount_percentage": "0.00",
+          "unit_price": "219453.16",
+          "total": "219453.16",
+          "discount": "",
+          "discount_percentage": "",
           "tax_rate": "",
-          "tax_amount": "0.00",
+          "tax_amount": "",
           "taxes": []
         }
       ]

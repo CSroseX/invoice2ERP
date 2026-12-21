@@ -10,7 +10,7 @@
       "supplier": {
         "name": "REIMBURSEMENT ASSOCIATES, LLP",
         "supplier_id": "",
-        "address": "1120 VERMONT UTILITIES AVENUE",
+        "address": "1120 VERMONT UTILITIES AVENUE, Philadelphia, PA 19113",
         "vat_id": ""
       },
       "buyer": {
@@ -31,21 +31,35 @@
       "excise_duties": "",
       "taxes": [
         {
-          "tax_type": "SALES TAX",
-          "tax_name": "",
-          "tax_rate": "",
-          "tax_amount": "",
+          "tax_type": "VAT",
+          "tax_name": "Sales tax on utility costs",
+          "tax_rate": "0.0575",
+          "tax_amount": "105.60",
+          "tax_type_code": ""
+        },
+        {
+          "tax_type": "VAT",
+          "tax_name": "Sales tax on emergency generator fuel",
+          "tax_rate": "0.0575",
+          "tax_amount": "0.00",
+          "tax_type_code": ""
+        },
+        {
+          "tax_type": "VAT",
+          "tax_name": "Sales tax on building services",
+          "tax_rate": "0.0575",
+          "tax_amount": "7.02",
           "tax_type_code": ""
         }
       ],
       "line_items": [
         {
-          "description": "ELECTRIC USAGE",
+          "description": "ELECTRIC USAGE - SM Meter #0201 KWH Used",
           "item_type": "GOODS",
           "uom": "KWH",
           "quantity": "24.00",
-          "unit_price": "2.35",
-          "total": "",
+          "unit_price": "0.097958122",
+          "total": "2.35",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -53,11 +67,11 @@
           "taxes": []
         },
         {
-          "description": "ELECTRIC USAGE",
+          "description": "ELECTRIC USAGE - 3 at SM 2nd fl #0202 North Mech Room Demand",
           "item_type": "GOODS",
-          "uom": "KWH",
+          "uom": "",
           "quantity": "191.00",
-          "unit_price": "0.097958",
+          "unit_price": "0.097958122",
           "total": "18.71",
           "discount": "",
           "discount_percentage": "",
@@ -66,11 +80,24 @@
           "taxes": []
         },
         {
-          "description": "ELECTRIC USAGE",
+          "description": "ELECTRIC USAGE - 3 at SM 2nd fl #0202 North Mech Room Demand",
           "item_type": "GOODS",
-          "uom": "KWH",
+          "uom": "",
+          "quantity": "1.00",
+          "unit_price": "11.470001",
+          "total": "11.47",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "ELECTRIC USAGE - 4 at SM 2nd fl #0206 North Mech Room Demand",
+          "item_type": "GOODS",
+          "uom": "",
           "quantity": "15816.00",
-          "unit_price": "0.097958",
+          "unit_price": "0.097958122",
           "total": "1549.31",
           "discount": "",
           "discount_percentage": "",
@@ -79,7 +106,72 @@
           "taxes": []
         },
         {
-          "description": "EMERGENCY GENERATOR FUEL USAGE",
+          "description": "ELECTRIC USAGE - 4 at SM 2nd fl #0206 North Mech Room Demand",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "0.70",
+          "unit_price": "11.470001",
+          "total": "8.03",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "ELECTRIC USAGE - Total KWH Billed",
+          "item_type": "GOODS",
+          "uom": "KWH",
+          "quantity": "16031.00",
+          "unit_price": "0.097958122",
+          "total": "1570.37",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "ELECTRIC USAGE - Non-Residential-GT Maximum Demand",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "21.50",
+          "unit_price": "11.470001",
+          "total": "246.61",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "Total Distribution Charged",
+          "item_type": "SERVICE",
+          "uom": "",
+          "quantity": "1.00",
+          "unit_price": "23.20",
+          "total": "23.20",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "Maximum Demand Charge",
+          "item_type": "SERVICE",
+          "uom": "",
+          "quantity": "1.00",
+          "unit_price": "266.10",
+          "total": "266.10",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "EMERGENCY GENERATOR FUEL USAGE - #4369148 Meter Consumption",
           "item_type": "GOODS",
           "uom": "Gallons",
           "quantity": "0.00",
@@ -92,12 +184,12 @@
           "taxes": []
         },
         {
-          "description": "COOLING SYSTEM CONDENSER WATER USAGE",
+          "description": "COOLING SYSTEM CONDENSER WATER USAGE - Unit 2.1 Model CCH-042",
           "item_type": "GOODS",
           "uom": "Ton",
-          "quantity": "3.50",
-          "unit_price": "63.93",
-          "total": "",
+          "quantity": "3.500",
+          "unit_price": "",
+          "total": "61.73",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -105,12 +197,51 @@
           "taxes": []
         },
         {
-          "description": "COOLING SYSTEM CONDENSER WATER USAGE",
+          "description": "COOLING SYSTEM CONDENSER WATER USAGE - Unit 2 CCH-024",
           "item_type": "GOODS",
           "uom": "Ton",
-          "quantity": "2.00",
-          "unit_price": "63.93",
-          "total": "",
+          "quantity": "2.000",
+          "unit_price": "",
+          "total": "319.65",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "COOLING SYSTEM CONDENSER WATER USAGE - Unit 4 WCMS.1.024",
+          "item_type": "GOODS",
+          "uom": "Ton",
+          "quantity": "5.000",
+          "unit_price": "",
+          "total": "35.27",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "Total C.E. Energy Costs",
+          "item_type": "GOODS",
+          "uom": "",
+          "quantity": "1.00",
+          "unit_price": "393.47",
+          "total": "393.47",
+          "discount": "",
+          "discount_percentage": "",
+          "tax_rate": "",
+          "tax_amount": "",
+          "taxes": []
+        },
+        {
+          "description": "Total PM Costs",
+          "item_type": "SERVICE",
+          "uom": "",
+          "quantity": "1.00",
+          "unit_price": "23.18",
+          "total": "23.18",
           "discount": "",
           "discount_percentage": "",
           "tax_rate": "",
@@ -132,27 +263,11 @@
         }
       ],
       "__reconciliation__": {
-        "line_reconciliations": [
-          {
-            "line_index": 1,
-            "field": "unit_price",
-            "before": "0.10",
-            "after": "0.097958",
-            "trigger": "qty*unit_price=19.1 disagreed with printed line total=18.71; document's subtotal+tax==gross corroborates the residual"
-          },
-          {
-            "line_index": 2,
-            "field": "unit_price",
-            "before": "0.10",
-            "after": "0.097958",
-            "trigger": "qty*unit_price=1581.6 disagreed with printed line total=1549.31; document's subtotal+tax==gross corroborates the residual"
-          }
-        ],
         "self_consistency_gap": {
           "reason": "header footed (subtotal+tax==gross) but sum(line totals) != subtotal",
-          "printed_subtotal": 2380.71,
-          "sum_of_line_totals": 2098.0299999999997,
-          "gap": 282.68
+          "printed_subtotal": 2358.72,
+          "sum_of_line_totals": 4651.45,
+          "gap": -2292.73
         }
       }
     }
