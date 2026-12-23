@@ -18,7 +18,7 @@ ENV PYTHONUNBUFFERED=1 \
     AWS_LWA_INVOKE_MODE=response_stream
 
 COPY backend/process/requirements.txt /tmp/requirements.txt
-RUN pip install --extra-index-url https://download.pytorch.org/whl/cpu -r /tmp/requirements.txt boto3 \
+RUN pip install --extra-index-url https://download.pytorch.org/whl/cpu -r /tmp/requirements.txt \
  && python -c "import easyocr; easyocr.Reader(['en'], gpu=False, verbose=False)" \
  && chmod -R a+rX /opt/easyocr
 
