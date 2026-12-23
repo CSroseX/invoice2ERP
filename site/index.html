@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>invoice2ERP: supplier invoices into records your ERP can book</title>
 <meta name="description" content="Supplier PDFs go in. Records your ERP can book come out, with every value traced to the page and anything doubtful flagged for a person.">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2312100e'/%3E%3Cpath d='M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' stroke='%23e08a62' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M11.5 15.5h8M11.5 19.5h4.5' stroke='%23efe9df' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M13 25l2.6 2.6 5-5.6' stroke='%23e08a62' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top" aria-label="invoice2ERP home"><svg class="logo" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="#e08a62" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.5 3v5.5a2 2 0 0 0 2 2H26" stroke="#e08a62" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.5 15.5h8M11.5 19.5h4.5" stroke="#efe9df" stroke-width="1.9" stroke-linecap="round"/><path d="M13 25l2.6 2.6 5-5.6" stroke="#e08a62" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">invoice<i>2</i>ERP</span></a>
+  <div class="container nav-in">
+    <a class="brand" href="#top" aria-label="invoice2ERP home"><svg class="logo" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" class="logo-a" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.5 3v5.5a2 2 0 0 0 2 2H26" class="logo-a" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.5 15.5h8M11.5 19.5h4.5" class="logo-b" stroke-width="1.9" stroke-linecap="round"/><path d="M13 25l2.6 2.6 5-5.6" class="logo-a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">invoice<i>2</i>ERP</span></a>
     <nav aria-label="Primary">
       <a href="#how">How it works</a>
       <a href="#try">Try it on real invoices</a>
@@ -28,144 +31,143 @@
   </div>
 </header>
 
-<main id="top">
+<main id="main">
 
 <!-- ABOVE THE FOLD -->
-<section class="hero wrap">
+<section class="hero container" id="top">
   <div class="hero-copy">
-    <p class="eyebrow fade-in" style="--fd:.05s">Invoice processing for finance teams</p>
-    <h1 class="fade-in" style="--fd:.25s">Stop typing invoices into your <em>ERP.</em></h1>
-    <p class="lede fade-in" style="--fd:.9s">Supplier PDFs go in. Records your ERP can book come out, with every value traced to the page it came from and anything doubtful flagged for a person.</p>
-    <div class="cta-row fade-in" style="--fd:1.3s">
+    <h1>Stop typing invoices into your ERP.</h1>
+    <p class="lead">Supplier PDFs go in. Records your ERP can book come out, with every value traced to the page it came from and anything doubtful flagged for a person.</p>
+    <div class="cta-row">
       <a class="btn btn-primary" href="#contact" data-contact>Let's automate your invoice processing</a>
-      <a class="btn btn-ghost" href="#try">See it on real invoices <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-ghost" href="#try">See it on real invoices</a>
     </div>
-    <p class="micro fade-in" style="--fd:1.6s">I'll integrate it with your ERP for you.</p>
+    <p class="micro">Invoice processing for finance teams. I'll integrate it with your ERP for you.</p>
   </div>
 
-  <div class="hero-visual" aria-label="An invoice on the left becomes a structured record on the right">
-    <div class="paper" role="img" aria-label="Sample supplier invoice">
-      <div class="paper-top"><strong>Blackpine Supply S.A</strong><span>Invoice</span></div>
-      <dl class="paper-meta">
-        <div><dt>Number</dt><dd>FN 05/80906935</dd></div>
-        <div><dt>Date</dt><dd>15 Jun 2026</dd></div>
+  <!-- Real crops of sample DU-06. Each mark sits where the value in the record was found. -->
+  <div class="trace">
+    <figure class="sheet">
+      <div class="strip"><img src="/img/sample-supplier.webp" width="1506" height="114" alt="Supplier name and address as printed: Blackpine Supply S.A">
+        <i class="mark" data-f="supplier" style="--x:.4%;--y:2%;--w:15.2%;--h:30%"></i></div>
+      <div class="strip"><img src="/img/sample-lines.webp" width="1506" height="394" fetchpriority="high" alt="Invoice FN 05/80906935 dated 2026-06-15, five printed lines, total 138,20 before tax">
+        <i class="mark" data-f="number" style="--x:15.2%;--y:2%;--w:12.2%;--h:10%"></i>
+        <i class="mark" data-f="date" style="--x:45.6%;--y:1%;--w:10.2%;--h:10.5%"></i>
+        <i class="mark" data-f="subtotal" style="--x:79%;--y:88.5%;--w:6.8%;--h:10.5%"></i></div>
+      <div class="strip strip-total"><img src="/img/sample-total.webp" width="808" height="268" alt="Tax breakdown and the printed total, EUR 153,58">
+        <i class="mark" data-f="total" style="--x:78%;--y:82.5%;--w:21%;--h:16%"></i></div>
+      <figcaption class="visually-hidden">Three parts of one sample supplier invoice.</figcaption>
+    </figure>
+    <div class="entry record">
+      <div class="entry-head"><p>Extracted record</p><p class="entry-total">153.58 EUR</p></div>
+      <dl class="cells">
+        <div data-f="supplier"><dt>Supplier</dt><dd>Blackpine Supply S.A</dd></div>
+        <div data-f="number"><dt>Invoice no.</dt><dd class="num">FN 05/80906935</dd></div>
+        <div data-f="date"><dt>Date</dt><dd class="num">2026-06-15</dd></div>
+        <div data-f="subtotal"><dt>Subtotal</dt><dd class="num">138.20</dd></div>
+        <div data-f="total"><dt>Gross total</dt><dd class="num">153.58 EUR</dd></div>
+        <div class="flag"><dt>Supplier ID</dt><dd>Not matched <span class="tag">Check</span></dd></div>
       </dl>
-      <div class="paper-line"><span>Empanadilha Atum Cozida (S0u)</span><span>1.00 × 41.68</span></div>
-      <div class="paper-line"><span>…more lines</span><span></span></div>
-      <div class="paper-sum"><span>Subtotal</span><span>138.20</span></div>
-      <div class="paper-sum total"><span>Total EUR</span><span>153.58</span></div>
-    </div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="record">
-      <p class="record-title">Extracted record</p>
-      <ul>
-        <li><span>Supplier</span><b>Blackpine Supply S.A</b><i class="ok" title="Found on the page">✓</i></li>
-        <li><span>Invoice no.</span><b>FN 05/80906935</b><i class="ok">✓</i></li>
-        <li><span>Date</span><b>2026-06-15</b><i class="ok">✓</i></li>
-        <li><span>Subtotal</span><b>138.20</b><i class="ok">✓</i></li>
-        <li><span>Gross total</span><b>153.58 EUR</b><i class="ok">✓</i></li>
-        <li class="flag"><span>Supplier ID</span><b>Not matched</b><i title="Flagged for a person">Check</i></li>
-      </ul>
     </div>
   </div>
 </section>
 
 <!-- PROOF -->
-<section class="proof wrap" aria-label="Results on the sample set">
-  <div class="stat"><b data-stat="total">–</b><span>supplier invoices run through it, scanned and digital</span></div>
-  <div class="stat"><b data-stat="balanced">–</b><span>reconciled to the printed total with no edits</span></div>
-  <div class="stat"><b data-stat="flagged">–</b><span>flagged for a person: a total that didn't match, none printed, or a result to confirm</span></div>
+<section class="container proof" aria-label="Results on the sample set">
+  <div class="stat"><b data-stat="total">50</b><span>supplier invoices run through it, scanned and digital</span></div>
+  <div class="stat"><b data-stat="balanced">34</b><span>reconciled to the printed total with no edits</span></div>
+  <div class="stat"><b data-stat="flagged">16</b><span>flagged for a person: a total that didn't match, none printed, or a result to confirm</span></div>
 </section>
 
 <!-- PROBLEM -->
-<section class="band wrap two" aria-labelledby="problem">
-  <h2 id="problem">Every invoice is a small <em>data-entry</em> job.</h2>
+<section class="container problem" aria-labelledby="problem">
+  <h2 id="problem">Every invoice is a small data-entry job.</h2>
   <div class="prose">
     <p>Someone opens the PDF, reads the supplier, the dates, each line, the tax and the total, and types it all into the ERP. Then someone checks it. Repeat for every supplier, every month.</p>
     <p>It is slow and dull, and one misplaced decimal becomes a payment that doesn't reconcile.</p>
-    <p class="pull">Looking right is not the same as booking right. An ERP recomputes the total from quantities, prices, taxes and discounts, so a single number at the wrong level fails to book even when the record looks correct.</p>
   </div>
+  <p class="statement">Looking right is not the same as booking right.</p>
+  <p class="statement-note">An ERP recomputes the total from quantities, prices, taxes and discounts, so a single number at the wrong level fails to book even when the record looks correct.</p>
 </section>
 
 <!-- HOW IT WORKS -->
-<section id="how" class="wrap" aria-labelledby="how-h">
-  <h2 id="how-h" class="center">From PDF to a record that <em>balances.</em></h2>
-  <ol class="steps">
-    <li>
-      <span class="num">1</span>
-      <h3>Read</h3>
-      <p>Digital and scanned PDFs, including files that hold several invoices. Quotes, delivery notes and reminders are set aside instead of being forced into a record.</p>
-    </li>
-    <li>
-      <span class="num">2</span>
-      <h3>Check</h3>
-      <p>Each value is matched to the text on the page. If it isn't there, the field stays blank rather than guessed. The total is then recomputed the way an ERP does it.</p>
-    </li>
-    <li>
-      <span class="num">3</span>
-      <h3>Hand over</h3>
-      <p>You get a structured record with doubtful fields flagged. I map it to the shape your ERP imports (SAP, NetSuite, Dynamics 365 and others) and set that up with you.</p>
-    </li>
+<section id="how" class="container" aria-labelledby="how-h">
+  <h2 id="how-h">From PDF to a record that balances.</h2>
+  <ol class="rows">
+    <li><h3>Read</h3><p class="row-text">Digital and scanned PDFs, including files that hold several invoices. Quotes, delivery notes and reminders are set aside instead of being forced into a record.</p></li>
+    <li><h3>Check</h3><p class="row-text">Each value is matched to the text on the page. If it isn't there, the field stays blank rather than guessed. The total is then recomputed the way an ERP does it.</p></li>
+    <li><h3>Hand over</h3><p class="row-text">You get a structured record with doubtful fields flagged. I map it to the shape your ERP imports (SAP, NetSuite, Dynamics 365 and others) and set that up with you.</p></li>
   </ol>
 
-  <h3 class="diagram-title">The whole path, step by step</h3>
-  <p class="sub diagram-sub">Every document takes the same route. The diamonds are decisions: each one either moves the document forward or stops it from becoming a bad record.</p>
-  <div class="diagram-tools"><button class="chip" type="button" id="pause-motion" aria-pressed="false">Pause animation</button></div>
+  <div class="diagram-head">
+    <div>
+      <h3 class="diagram-title">The whole path, step by step</h3>
+      <p class="sub">Every document takes the same route. The diamonds are decisions: each one either moves the document forward or stops it from becoming a bad record.</p>
+    </div>
+    <button class="btn btn-small" type="button" id="pause-motion" aria-pressed="false">Pause animation</button>
+  </div>
   <div class="diagram-scroll" id="diagram-scroll"><div class="stage" id="stage" role="img" aria-label="Flow diagram: read the page, split the file, classify, extract fields, check each value against the page, reconcile lines using only printed numbers, match records, recompute the total, then confirm and map to the ERP."></div></div>
   <div class="diagram-notes">
-    <div class="note edge"><b>Edge cases handled</b><ul><li>Several invoices in one PDF</li><li>Scanned pages and digital pages in the same file</li><li>Credit memos as well as invoices</li><li>Decimals like 28.031.70 read as thousands plus decimal</li><li>Prices that already include tax</li><li>Discount and credit lines</li><li>Withholding tax kept out of the invoice total</li><li>Documents that aren't invoices at all</li></ul></div>
-    <div class="note"><b>Audit trail</b><p>Each document leaves a log line: which provider and model answered, tokens used, and the outcome per segment. The log holds no document values.</p></div>
+    <div class="note edge"><h3>Edge cases handled</h3><ul><li>Several invoices in one PDF</li><li>Scanned pages and digital pages in the same file</li><li>Credit memos as well as invoices</li><li>Decimals like 28.031.70 read as thousands plus decimal</li><li>Prices that already include tax</li><li>Discount and credit lines</li><li>Withholding tax kept out of the invoice total</li><li>Documents that aren't invoices at all</li></ul></div>
+    <div class="note"><h3>Audit trail</h3><p>Each document leaves a log line: which provider and model answered, tokens used, and the outcome per segment. The log holds no document values.</p></div>
   </div>
 </section>
 
 <!-- TRY IT -->
-<section id="try" class="wrap" aria-labelledby="try-h">
-  <h2 id="try-h">Open a real invoice.</h2>
-  <p class="sub">These are sample supplier invoices run through the system. Pick one: the PDF on the left, the extracted record on the right. Flagged fields are marked, and you can edit any of them.</p>
-
-  <div class="stats" id="stats" aria-live="polite"></div>
-  <div class="explorer">
-    <aside class="list-pane" aria-label="Invoices">
-      <div class="chips" role="group" aria-label="Filter invoices" id="chips"></div>
-      <ul class="list" id="list"><li class="empty">Loading invoices…</li></ul>
-    </aside>
-    <div class="detail" id="detail" aria-live="polite">
-      <p class="empty">Select an invoice.</p>
+<section id="try" class="band" aria-labelledby="try-h">
+  <div class="container">
+    <div class="try-head">
+      <h2 id="try-h">Open a real invoice.</h2>
+      <p class="sub">These are sample supplier invoices run through the system. Pick one: the PDF on the left, the extracted record on the right. Flagged fields are marked, and you can edit any of them.</p>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="explorer">
+      <aside class="list-pane" aria-label="Invoices">
+        <div class="chips" role="group" aria-label="Filter invoices" id="chips"></div>
+        <ul class="list" id="list"><li class="empty">Loading invoices…</li></ul>
+      </aside>
+      <div class="detail" id="detail" aria-live="polite">
+        <p class="empty">Select an invoice.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- CONTROL -->
-<section class="band wrap two" aria-labelledby="control">
-  <h2 id="control">A person stays <em>in the loop.</em></h2>
-  <div class="prose">
-    <p>Anything that doesn't reconcile, and any field the page didn't support, is flagged with the document beside it. So is a total that only matches after a missing or misread line was filled in from numbers printed on the page. Checking means looking at the page and confirming, not retyping.</p>
-    <p>The system is built to say "I couldn't find this" instead of inventing a number that makes the totals balance.</p>
+<section class="field-band" aria-labelledby="control">
+  <div class="container control">
+    <h2 id="control">A person stays in the loop.</h2>
+    <div class="prose">
+      <p>Anything that doesn't reconcile, and any field the page didn't support, is flagged with the document beside it. So is a total that only matches after a missing or misread line was filled in from numbers printed on the page. Checking means looking at the page and confirming, not retyping.</p>
+      <p>The system is built to say "I couldn't find this" instead of inventing a number that makes the totals balance.</p>
+    </div>
   </div>
 </section>
 
 <!-- WHY NOT A CHAT APP -->
-<section class="band wrap two" aria-labelledby="chatgpt">
-  <h2 id="chatgpt">If ChatGPT can read an invoice, why not just feed it one? Why the hassle? <em>Because privacy.</em></h2>
-  <div class="prose">
+<section class="container chat" aria-labelledby="chatgpt">
+  <h2 id="chatgpt">If ChatGPT can read an invoice, why not just feed it one? Why the hassle? <br>Because privacy.</h2>
+  <div class="chat-cols">
     <p>An invoice carries your suppliers, your prices and often your bank details, and a chat app keeps that in a conversation history you don't control. Here the PDF is read in memory and dropped once the result is back. Nothing is saved on our side.</p>
     <p>And a chat answer still has to be checked by hand. Here every field is matched against the document text, anything that can't be found stays blank, and the total is recomputed the way your ERP will recompute it.</p>
   </div>
 </section>
 
 <!-- FAQ -->
-<section id="faq" class="wrap narrow" aria-labelledby="faq-h">
+<section id="faq" class="container faq" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions</h2>
+  <div class="faq-list">
   <details><summary>Does it work with my ERP?</summary><p>The extracted record is ERP-neutral. I map it to the format your system imports and set up the connection with you. Tell me which ERP you use and I'll tell you what that involves.</p></details>
   <details><summary>What about scanned invoices?</summary><p>Scanned pages are read with OCR and digital PDFs are read directly. Both go through the same checks afterwards.</p></details>
   <details><summary>What happens when it isn't sure?</summary><p>The field stays blank or is flagged. A value that can't be found in the document text is removed instead of kept, and a total that doesn't match the recomputed one is marked for a person. If a total only matches after a missing or misread line was filled in from printed numbers, it is marked too.</p></details>
   <details><summary>Can one PDF hold several invoices?</summary><p>Yes. Multi-document files are split into separate documents first, and anything that isn't an invoice is set aside.</p></details>
+  </div>
 </section>
 
 <!-- ABOUT -->
-<section id="about" class="band wrap two about" aria-labelledby="about-h">
+<section id="about" class="container about" aria-labelledby="about-h">
   <div>
-    <h2 id="about-h">Hi, I'm <em>Chitransh Saxena.</em></h2>
+    <h2 id="about-h">Hi, I'm Chitransh Saxena.</h2>
     <div class="prose">
       <p>I'm based in Bangalore and have been building AI systems for the past one to two years.</p>
       <p>My work is the part between a language model and something a business can rely on: LLM orchestration, document and OCR pipelines, checks that catch a wrong answer before it matters, and getting it all running on AWS.</p>
@@ -173,22 +175,31 @@
     </div>
   </div>
   <div class="links">
-    <a class="linkcard" href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener"><span class="lk-name">LinkedIn</span><span class="lk-url">linkedin.com/in/chitranshatlkdin</span><span class="lk-arrow" aria-hidden="true">↗</span></a>
-    <a class="linkcard" href="https://github.com/CSroseX/" target="_blank" rel="noopener"><span class="lk-name">GitHub</span><span class="lk-url">github.com/CSroseX</span><span class="lk-arrow" aria-hidden="true">↗</span></a>
-    <a class="linkcard" href="https://github.com/CSroseX/invoice2ERP" target="_blank" rel="noopener"><span class="lk-name">The code</span><span class="lk-url">github.com/CSroseX/invoice2ERP</span><span class="lk-arrow" aria-hidden="true">↗</span></a>
+    <a class="linkrow" href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener"><span class="lk-name">LinkedIn</span><span class="lk-url">linkedin.com/in/chitranshatlkdin</span></a>
+    <a class="linkrow" href="https://github.com/CSroseX/" target="_blank" rel="noopener"><span class="lk-name">GitHub</span><span class="lk-url">github.com/CSroseX</span></a>
+    <a class="linkrow" href="https://github.com/CSroseX/invoice2ERP" target="_blank" rel="noopener"><span class="lk-name">The code</span><span class="lk-url">github.com/CSroseX/invoice2ERP</span></a>
   </div>
 </section>
 
 <!-- CLOSER -->
-<section id="contact" class="closer wrap" aria-labelledby="close-h">
-  <h2 id="close-h">If this fits how you work, let's automate your <em>invoice processing.</em></h2>
-  <p>Tell me which ERP you use and roughly how many invoices you handle each month. I'll show you what it looks like on your own invoices.</p>
-  <a class="btn btn-primary" href="#" data-contact>Contact me</a>
+<section id="contact" class="closer" aria-labelledby="close-h">
+  <div class="container closer-in">
+    <h2 id="close-h">If this fits how you work, let's automate your invoice processing.</h2>
+    <div>
+      <p>Tell me which ERP you use and roughly how many invoices you handle each month. I'll show you what it looks like on your own invoices.</p>
+      <a class="btn btn-primary" href="#" data-contact>Contact me</a>
+    </div>
+  </div>
 </section>
 
 </main>
 
-<footer class="foot wrap"><span>invoice2ERP · © 2026</span><span><a href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/CSroseX/" target="_blank" rel="noopener">GitHub</a></span></footer>
+<footer class="foot">
+  <div class="container foot-in">
+    <p class="foot-mark" aria-hidden="true">invoice2ERP</p>
+    <div class="foot-row"><span>invoice2ERP © 2026</span><span class="foot-links"><a href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener">LinkedIn</a> <a href="https://github.com/CSroseX/" target="_blank" rel="noopener">GitHub</a></span></div>
+  </div>
+</footer>
 
 <script src="/app.js" defer></script>
 </body>
