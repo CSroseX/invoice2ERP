@@ -103,7 +103,7 @@ resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   ok_actions          = [aws_sns_topic.alerts.arn]
 }
 
-# The demo times out at 120 s; warn when one document takes over 100 s.
+# The demo times out at 300 s; warn when one document takes over 100 s.
 resource "aws_cloudwatch_metric_alarm" "process_slow" {
   alarm_name          = "${aws_lambda_function.process.function_name}-slow"
   alarm_description   = "A demo document took over 100 s (timeout is ${aws_lambda_function.process.timeout} s)."
