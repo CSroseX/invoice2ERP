@@ -100,7 +100,7 @@ resource "aws_lambda_function" "process" {
   role          = aws_iam_role.process.arn
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.process.repository_url}@${data.aws_ecr_image.process.image_digest}"
-  timeout       = 120
+  timeout       = 300
   memory_size   = 3008
 
   environment {
