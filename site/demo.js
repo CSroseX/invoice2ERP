@@ -187,7 +187,7 @@ function renderTurnstile() {
   if (!turnstileLoaded || demo.widget != null || !DEMO.turnstileSiteKey) return;
   demo.widget = turnstile.render("#turnstile", {
     sitekey: DEMO.turnstileSiteKey,
-    theme: "dark",
+    theme: "light",
     callback: (t) => { demo.token = t; setConfirmStatus(""); updateRun(); },
     "expired-callback": () => { demo.token = ""; updateRun(); },
     "error-callback": () => { demo.token = ""; setConfirmStatus("The bot check could not load. Reload the page to try again.", "error"); updateRun(); },

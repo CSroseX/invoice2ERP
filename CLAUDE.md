@@ -16,6 +16,7 @@ pip install -r requirements-benchmark.txt # extra OCR engines for tools/ocr_benc
 python -m pytest tests -v
 python -m pytest tests/test_reconciler.py -v            # one file
 python -m pytest tests/test_demo.py -k gate -v          # tests matching a name
+python -m pytest tests -q --deselect tests/test_accuracy.py::test_golden_file_extraction  # offline only, even with keys in .env
 ```
 Unit tests run offline. CI (`.github/workflows/tests.yml`) runs them on Python 3.12 for every pull request and push to `main`, installing only `requirements.txt` + `pytest`. The live golden-file test (`tests/test_accuracy.py::test_golden_file_extraction`) is skipped unless an LLM provider key is configured, and also needs the OCR dependencies from `requirements-full.txt`.
 
@@ -86,13 +87,20 @@ The `primary_provider` field in `AppSettings` (env `PRIMARY_PROVIDER`, default `
 
 ## Pitch site and AWS deployment
 
-The project's front end, on AWS. The pipeline is not deployed: it runs locally ahead of time, and its output is loaded into AWS.
+The project's front end, on AWS. The sample invoices are processed locally ahead of time and their output is loaded into AWS; only the live demo (next section) runs the pipeline on AWS.
 
-- `site/` holds static HTML/CSS/JS (landing page with an invoice explorer in `app.js`, contact form in `contact.html`/`contact.js`). It fetches data from the same origin under `/api/`.
+- `site/` holds static HTML/CSS/JS (landing page with an invoice explorer in `app.js`, contact form in `contact.html`/`contact.js`). It fetches data from the same origin under `/api/`. Styles load in the order `tokens.css` (colours, sizes, timings), `base.css`, `styles.css`; all motion is skipped under `prefers-reduced-motion`.
 - `backend/web/` is a single Lambda (`handler.handler`, Python 3.13). `handler.py` routes `/api/*` to `api.py` and serves every other path as a key from the private S3 bucket (`documents/<stem>.pdf` included). `api.py` serves `GET /api/invoices` (summary fields via a paged DynamoDB scan), `GET /api/invoices/<id>` (full record with the parsed `payable`) and `GET /api/invoices/<id>/export/<erp>` (see below). Config comes from the `SITE_BUCKET` and `INVOICE_TABLE` env vars. The Lambda zip is built from an explicit file list in `infra/main.tf` (`handler.py`, `api.py`, `src/erp_export.py`, `erp.py`, all at the zip root): a new module the Lambda imports must be added there.
 - `src/erp_export.py` maps one payable to SAP S/4HANA (`A_SupplierInvoice` deep insert with G/L and tax lines), NetSuite (`vendorbill` / `vendorcredit`, SuiteScript field ids) and Dynamics 365 Business Central (`purchaseInvoice` / `purchaseCreditMemo`). Line amounts come from `erp.py`'s own helpers, so each export adds up to the booked gross (`tests/test_erp_export.py` checks this for every payable in `output/`). Customer-specific codes (G/L account, tax codes, payment terms, item number) come from an optional `mapping` argument; missing ones stay empty and are listed in `needs_mapping`. The site's explorer shows it under an "Export to ERP" tab.
-- `infra/` is Terraform: S3 bucket (public access blocked), DynamoDB table `invoice2erp-invoices` (provisioned 5/5 capacity), the Lambda with a public Function URL, and a least-privilege IAM role. `terraform apply` zips `backend/web/` and uploads every file under `site/`, so redeploying the site or the API is just `apply`. Defaults: region `ap-southeast-2`, AWS profile `personal` (`infra/variables.tf`). State, plan and `web.zip` are git-ignored.
+- `infra/` is Terraform: S3 bucket (public access blocked), DynamoDB table `invoice2erp-invoices` (provisioned 5/5 capacity), the Lambda with a public Function URL, and a least-privilege IAM role. `terraform apply` zips the web Lambda and uploads every file under `site/`. Defaults: region `ap-southeast-2`, AWS profile `personal` (`infra/variables.tf`; set `TF_VAR_aws_profile=""` to use credentials from the environment). `TF_VAR_alert_email` is required. State is remote (S3 backend with a lockfile) and shared by local runs and CI.
 - `tools/load_invoices.py` loads `output/*.json` into DynamoDB (one item per payable, id `<stem>-<n>`) and uploads the PDFs. It imports `erp_book` read-only to store a `status` of `balanced` / `mismatch` / `no_total`; a blank `gross_total` is `no_total`, not a pass. It only adds or overwrites items, so delete stale ids by hand if a document's payable count drops. It needs `boto3`, which no requirements file lists.
+- `infra/alerts.tf`: a monthly budget, error alarms for both Lambdas and a slowness alarm for the demo Lambda, emailed through an SNS topic.
+
+**Automatic deploys** (`.github/workflows/deploy.yml`): every push to `main` runs the tests, then `terraform apply` as the OIDC role in `infra/ci.tf`. The demo image is rebuilt only when `backend/process/`, `src/`, `erp.py` or `master_data/` change; force it with `gh workflow run Deploy -f rebuild_demo_image=true`. Two limits:
+- The deploy role updates existing site files, Lambda code and alarms, but cannot change IAM, the SNS topic, the budget or the DynamoDB table. Apply those changes locally, and merge the branch before anything else reaches `main`: a deploy from code that lacks a resource already in the shared state tries to delete it and fails.
+- It never loads invoice data. After regenerating `output/`, run `tools/load_invoices.py` and `tools/build_demo_replays.py` by hand.
+
+Manual setup and data load:
 
 ```bash
 terraform -chdir=infra init

@@ -17,6 +17,14 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
+// Fades new content in. Does nothing for people who ask for less motion.
+const stillMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function fadeIn(el, { rise = 8, duration = 320, delay = 0 } = {}) {
+  if (stillMotion.matches) return;
+  el.animate([{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: "none" }],
+    { duration, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+}
+
 const STATUS = {
   balanced: { label: "Balanced", note: "The recomputed total matches the printed total." },
   mismatch: { label: "Needs a look", note: "The recomputed total does not match the printed total." },
@@ -66,7 +74,7 @@ function renderChips() {
   chipsEl.replaceChildren(
     ...opts.map(([key, label]) =>
       h("button", { class: "chip", type: "button", "aria-pressed": String(filter === key),
-        onclick: () => { filter = key; renderChips(); renderList(); } }, label)
+        onclick: () => { filter = key; renderChips(); renderList(); fadeIn(listEl); } }, label)
     )
   );
 }
@@ -118,6 +126,7 @@ async function openInvoice(id) {
     getExport: (erp) => api(`/api/invoices/${encodeURIComponent(id)}/export/${erp}`),
     stillShown: () => current === id, name: id,
   }));
+  [...detailEl.children].forEach((el) => fadeIn(el));
 }
 
 // Banner + PDF + record/export tabs for one record. Used by the explorer and the demo page.
@@ -173,7 +182,7 @@ function renderDetail(d, opts) {
     exp.hidden = which !== "export";
     tabs.replaceChildren(
       ...[["record", "Extracted record"], ["export", "Export to ERP"]].map(([k, label]) =>
-        h("button", { class: "chip", type: "button", "aria-pressed": String(which === k), onclick: () => showTab(k) }, label)));
+        h("button", { class: "chip", type: "button", "aria-pressed": String(which === k), onclick: () => { showTab(k); fadeIn(k === "record" ? record : exp); } }, label)));
   };
   showTab(opts.tab === "export" ? "export" : "record");
   const form = h("div", { class: "form" }, tabs, record, exp);
@@ -214,7 +223,7 @@ function exportPanel({ getExport, stillShown = () => true, name = "invoice", erp
     if (active !== erp || !stillShown()) return;
     const text = JSON.stringify(d.payload, null, 2);
     const label = ERP_FORMATS.find(([k]) => k === erp)[1];
-    meta.textContent = `${label} · ${d.record_type} · adds up to ${d.booked_gross}`;
+    meta.textContent = `${label}, ${d.record_type}, adds up to ${d.booked_gross}`;
     setup.textContent = d.needs_mapping.length
       ? "Left empty until setup, because only your ERP knows them: " + d.needs_mapping.join(", ") + "."
       : "";
@@ -224,6 +233,7 @@ function exportPanel({ getExport, stillShown = () => true, name = "invoice", erp
       h("button", { class: "btn btn-small", type: "button", onclick: () => download(`${name}-${erp}.json`, text) }, "Download"));
     out.textContent = text;
     out.hidden = false;
+    fadeIn(out);
   }
 
   renderChips();
@@ -249,41 +259,37 @@ function exportPanel({ getExport, stillShown = () => true, name = "invoice", erp
 // ======================= motion =======================
 document.documentElement.classList.replace("no-js", "js");
 
-// Scroll reveal with a small stagger inside each parent.
-const revealSel = "h2, .sub, .prose, .stat, .steps li, .note, .linkcard, details, .closer p, .closer .btn, .diagram-title, .stats, .explorer";
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add("in");
-    // Once revealed, drop the reveal classes so the element's own hover transitions apply.
-    const wait = parseFloat(e.target.style.getPropertyValue("--d")) || 0;
-    setTimeout(() => e.target.classList.remove("reveal", "in"), wait + 900);
-    if (e.target.classList.contains("stat")) countUp(e.target.querySelector("b"));
-    io.unobserve(e.target);
+// Sections below the screen fade in once, the first time they are scrolled to.
+(function reveals() {
+  if (stillMotion.matches || !document.getElementById("top")) return;
+  const targets = document.querySelectorAll(".stat, .problem > *, #how > h2, .rows li, .diagram-head, .diagram-scroll, "
+    + ".diagram-notes > *, .try-head > *, .explorer, .control > *, .chat > h2, .chat-cols > *, .faq > *, .about > *, .closer-in > *");
+  const seen = new IntersectionObserver((entries) => {
+    // Neighbours that arrive together follow each other; anything already scrolled past just shows.
+    let n = 0;
+    entries.forEach((e) => {
+      const passed = e.boundingClientRect.bottom < 0;
+      if (!e.isIntersecting && !passed) return;
+      seen.unobserve(e.target);
+      e.target.classList.remove("reveal");
+      if (!passed) fadeIn(e.target, { rise: 16, duration: 560, delay: Math.min(n++, 4) * 80 });
+    });
+  }, { rootMargin: "0px 0px -10% 0px" });
+  targets.forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add("reveal");
+    seen.observe(el);
   });
-}, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
-document.querySelectorAll(revealSel).forEach((el) => {
-  const sibs = [...el.parentElement.children].filter((c) => c.matches(revealSel));
-  el.style.setProperty("--d", Math.max(0, sibs.indexOf(el)) * 90 + "ms");
-  el.classList.add("reveal");
-  io.observe(el);
-});
 
-function countUp(el) {
-  if (!el || el.dataset.done) return;
-  el.dataset.done = "1";
-  const end = parseInt(el.textContent, 10);
-  if (!end) return;
-  const t0 = performance.now(), dur = 1100;
-  (function tick(t) {
-    const p = Math.min(1, (t - t0) / dur);
-    el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(tick);
-  })(t0);
-}
-
-const nav = document.querySelector(".nav");
-addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
+  // On phones the invoice sits below the first screen: its entrance waits until it is seen.
+  const trace = document.querySelector(".trace");
+  if (trace.getBoundingClientRect().top > innerHeight * 0.75) {
+    trace.classList.add("hold");
+    new IntersectionObserver(([e], o) => {
+      if (e.isIntersecting) { trace.classList.remove("hold"); o.disconnect(); }
+    }, { rootMargin: "0px 0px -25% 0px" }).observe(trace);
+  }
+})();
 
 // ======================= flow diagram =======================
 (function diagram() {
@@ -301,9 +307,9 @@ addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), 
   const text = (cls, x, y, str, extra = {}) => { const t = svg("text", { class: cls, x, y, ...extra }); t.textContent = str; return t; };
 
   const lanes = [
-    { y: 16, h: 254, t: "① Read · every document" },
-    { y: 290, h: 250, t: "② Check · before anything is trusted" },
-    { y: 555, h: 190, t: "③ Hand over" },
+    { y: 16, h: 254, t: "Read: every document" },
+    { y: 290, h: 250, t: "Check: before anything is trusted" },
+    { y: 555, h: 190, t: "Hand over" },
   ];
   // kind: box | pill | diamond. Diamonds are drawn in SVG, labelled in HTML.
   const nodes = [
@@ -339,10 +345,10 @@ addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), 
   ];
 
   const under = svg("svg", { viewBox: `0 0 ${W} ${H}` });
-  under.append(svg("defs", {}, svg("marker", { id: "ah", markerWidth: 9, markerHeight: 9, refX: 7.5, refY: 4.5, orient: "auto" }, svg("path", { d: "M0 0 L9 4.5 L0 9 z", fill: "#8a7e70" }))));
+  under.append(svg("defs", {}, svg("marker", { id: "ah", markerWidth: 9, markerHeight: 9, refX: 7.5, refY: 4.5, orient: "auto" }, svg("path", { d: "M0 0 L9 4.5 L0 9 z", class: "arrowhead" }))));
   lanes.forEach((l) => {
     under.append(svg("rect", { class: "lane", x: 16, y: l.y, width: W - 32, height: l.h, rx: 18 }));
-    under.append(text("lane-t", 40, l.y + 28 + (l.t.startsWith("③") ? 8 : 0), l.t));
+    under.append(text("lane-t", 40, l.y + 28 + (l.t === "Hand over" ? 8 : 0), l.t));
   });
   nodes.filter((n) => n.kind === "diamond").forEach((n) =>
     under.append(svg("polygon", { class: "dia", points: `${n.cx - n.hw},${n.cy} ${n.cx},${n.cy - n.hh} ${n.cx + n.hw},${n.cy} ${n.cx},${n.cy + n.hh}` })));
@@ -368,13 +374,16 @@ addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), 
   // Reveal when scrolled into view, and scale the stage to the container.
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { stage.classList.add("in"); o.disconnect(); } }, { threshold: 0.12 }).observe(scroller);
   function fit() {
-    const s = Math.min(1, Math.max(0.62, (scroller.clientWidth - 2) / W));
+    const s = Math.min(1.15, Math.max(0.8, scroller.clientWidth / W));
     stage.style.transform = `scale(${s})`;
     stage.style.marginBottom = `${-(H * (1 - s))}px`;
     stage.style.width = W + "px";
     scroller.style.overflowX = W * s <= scroller.clientWidth + 2 ? "hidden" : "auto";
   }
   fit(); addEventListener("resize", fit);
+
+  // The arrows only move while the diagram is on screen.
+  new IntersectionObserver(([e]) => stage.classList.toggle("offscreen", !e.isIntersecting)).observe(scroller);
 
   // Lets people stop the moving arrows.
   const pause = document.getElementById("pause-motion");
@@ -392,6 +401,7 @@ document.querySelectorAll("details").forEach((d) => {
   d.classList.toggle("is-open", d.open);
   summary.addEventListener("click", (e) => {
     e.preventDefault();
+    if (stillMotion.matches) { d.open = !d.open; d.classList.toggle("is-open", d.open); return; }
     const start = d.offsetHeight;
     const opening = !d.classList.contains("is-open");
     if (anim) anim.cancel();
@@ -399,6 +409,7 @@ document.querySelectorAll("details").forEach((d) => {
     d.open = false; const closedH = d.offsetHeight;
     d.open = true; const openH = d.offsetHeight;
     d.style.overflow = "hidden";
+    if (opening) fadeIn(d.querySelector("p"));
     anim = d.animate({ height: [`${start}px`, `${opening ? openH : closedH}px`] },
       { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
     anim.onfinish = () => { d.open = opening; d.style.overflow = ""; anim = null; };

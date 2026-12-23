@@ -5,17 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact · invoice2ERP</title>
 <meta name="description" content="Tell me which ERP you use and how many invoices you handle each month.">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2312100e'/%3E%3Cpath d='M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' stroke='%23e08a62' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M11.5 15.5h8M11.5 19.5h4.5' stroke='%23efe9df' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M13 25l2.6 2.6 5-5.6' stroke='%23e08a62' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="/" aria-label="invoice2ERP home"><svg class="logo" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="#e08a62" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.5 3v5.5a2 2 0 0 0 2 2H26" stroke="#e08a62" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.5 15.5h8M11.5 19.5h4.5" stroke="#efe9df" stroke-width="1.9" stroke-linecap="round"/><path d="M13 25l2.6 2.6 5-5.6" stroke="#e08a62" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">invoice<i>2</i>ERP</span></a>
+  <div class="container nav-in">
+    <a class="brand" href="/" aria-label="invoice2ERP home"><svg class="logo" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 3h9.5L26 10.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" class="logo-a" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.5 3v5.5a2 2 0 0 0 2 2H26" class="logo-a" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.5 15.5h8M11.5 19.5h4.5" class="logo-b" stroke-width="1.9" stroke-linecap="round"/><path d="M13 25l2.6 2.6 5-5.6" class="logo-a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">invoice<i>2</i>ERP</span></a>
     <nav aria-label="Primary">
       <a href="/#how">How it works</a>
       <a href="/#try">Try it on real invoices</a>
@@ -25,19 +28,18 @@
   </div>
 </header>
 
-<main class="wrap contact">
+<main class="container contact" id="main">
   <div class="contact-copy">
-    <p class="eyebrow fade-in" style="--fd:.05s">Contact</p>
-    <h1 class="fade-in" style="--fd:.2s">Let's talk about your <em>invoices.</em></h1>
-    <p class="lede fade-in" style="--fd:.6s">Tell me which ERP you use and roughly how many invoices you handle each month. I'll come back with what it would involve for your setup.</p>
-    <ul class="expect fade-in" style="--fd:.9s">
+    <h1>Let's talk about your invoices.</h1>
+    <p class="lead">Tell me which ERP you use and roughly how many invoices you handle each month. I'll come back with what it would involve for your setup.</p>
+    <ul class="expect">
       <li>No forms to fill in beyond this one.</li>
       <li>A real reply from me, not an automated sequence.</li>
       <li>You can also reach me on <a href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener">LinkedIn</a>.</li>
     </ul>
   </div>
 
-  <div class="form-card fade-in" style="--fd:.5s">
+  <div class="form-card">
     <form id="contact-form" novalidate>
       <div class="cols2">
         <label class="fld"><span>Your name <b class="req" title="Required">*</b></span><input name="name" autocomplete="name" required></label>
@@ -58,7 +60,12 @@
   </div>
 </main>
 
-<footer class="foot wrap"><span>invoice2ERP · © 2026</span><span><a href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/CSroseX/" target="_blank" rel="noopener">GitHub</a></span></footer>
+<footer class="foot foot-small">
+  <div class="container foot-in">
+    <p class="foot-mark" aria-hidden="true">invoice2ERP</p>
+    <div class="foot-row"><span>invoice2ERP © 2026</span><span class="foot-links"><a href="https://www.linkedin.com/in/chitranshatlkdin/" target="_blank" rel="noopener">LinkedIn</a> <a href="https://github.com/CSroseX/" target="_blank" rel="noopener">GitHub</a></span></div>
+  </div>
+</footer>
 
 <script src="/contact.js" defer></script>
 </body>
