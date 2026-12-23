@@ -86,11 +86,53 @@ def test_clean_first_response_makes_a_single_call(monkeypatch):
     assert audit["needs_review"] is False
 
 
+def _single_provider(monkeypatch, answers):
+    """Only OpenRouter is available; it gives `answers` in order (an exception is raised)."""
+    calls, answers = [], iter(answers)
+
+    def fake(ocr_text, filename="", exclude=()):
+        if "OpenRouter" in exclude:
+            raise RuntimeError("All LLM providers are offline or circuits are OPEN. Cannot extract document.")
+        calls.append(list(exclude))
+        answer = next(answers)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer, {"total_tokens": 5}, "OpenRouter"
+
+    monkeypatch.setattr(extractor, "get_raw_llm_response", fake)
+    monkeypatch.setattr(extractor, "has_openrouter_key", lambda: True)
+    return calls
+
+
+@pytest.mark.parametrize("first", ["not json at all", TRUNCATED_JSON])
+def test_only_provider_is_asked_once_more(monkeypatch, first):
+    calls = _single_provider(monkeypatch, [first, CLEAN_JSON])
+    audit = {}
+
+    payable = extractor.extract_payable_from_text(OCR_TEXT, filename="t.pdf", audit=audit)
+
+    assert calls == [[], ["Cloudflare", "Groq", "Gemini"]]
+    assert len(payable["line_items"]) == 2
+    assert "__review__" not in payable
+    assert audit["json_repair_retries"] == 1
+
+
+@pytest.mark.parametrize("second", [TRUNCATED_JSON, RuntimeError("down")])
+def test_second_bad_answer_keeps_the_first_repairable_one(monkeypatch, second):
+    calls = _single_provider(monkeypatch, [TRUNCATED_JSON, second])
+
+    payable = extractor.extract_payable_from_text(OCR_TEXT, filename="t.pdf")
+
+    assert len(calls) == 2
+    assert payable["__review__"]["reasons"] == ["llm_response_truncated: repaired JSON after 1 provider"]
+
+
 def test_unrepairable_responses_still_fail(monkeypatch):
-    _fake_cascade(monkeypatch, {"OpenRouter": "not json at all"})
+    calls = _single_provider(monkeypatch, ["not json at all"] * 3)
 
     with pytest.raises(RuntimeError, match="LLM API Call Failed"):
         extractor.extract_payable_from_text(OCR_TEXT, filename="t.pdf")
+    assert len(calls) == 2
 
 
 def test_cascade_skips_excluded_providers(monkeypatch):

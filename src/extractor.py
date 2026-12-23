@@ -37,7 +37,12 @@ from src.extraction.postprocessing import (
     verify_structural_integrity,
 )
 from erp import erp_book, num
-from src.extraction.providers import _get_gemini_client, get_raw_llm_response, provider_model
+from src.extraction.providers import (
+    DEFAULT_PROVIDER_ORDER,
+    _get_gemini_client,
+    get_raw_llm_response,
+    provider_model,
+)
 from src.grounding import verify_payable_grounding
 from src.logging_config import configure_console_logging, get_audit_logger
 from src.master_matcher import MasterDataMatcher
@@ -57,28 +62,35 @@ def _get_parsed_llm_payable(ocr_text: str, filename: str) -> tuple[dict | None, 
 
     A response that only parses after repair_json_string() was usually cut off mid-output
     (a repaired truncation silently drops line items), so the same payload is retried on
-    every provider not yet tried. Returns (payable, usage, provider, tried), where tried is
-    [(provider, raw_json, usage), ...] in call order; payable is None if no provider
-    returned clean JSON.
+    every provider not yet tried. If only one provider answered at all, it is asked once more.
+    Returns (payable, usage, provider, tried), where tried is [(provider, raw_json, usage), ...]
+    in call order; payable is None if no response was clean JSON.
     """
     tried: list[tuple[str, str, dict]] = []
+    exclude: list[str] = []
+    asked_again = False
     while True:
         try:
-            raw_json, usage, provider = get_raw_llm_response(
-                ocr_text, filename=filename, exclude=[name for name, _, _ in tried]
-            )
+            raw_json, usage, provider = get_raw_llm_response(ocr_text, filename=filename, exclude=exclude)
         except RuntimeError:
             if not tried:
                 raise
-            return None, {}, "", tried  # every remaining provider failed or none are left
+            if len(tried) > 1 or asked_again:
+                return None, {}, "", tried  # every remaining provider failed or none are left
+            asked_again = True
+            exclude = [name for name in DEFAULT_PROVIDER_ORDER if name != tried[0][0]]
+            continue
         tried.append((provider, raw_json, usage))
         try:
             return json.loads(raw_json, strict=False), usage, provider, tried
         except Exception:
             logger.warning(
-                "LLM response from %s for %s needs JSON repair; retrying on other providers",
+                "LLM response from %s for %s needs JSON repair; retrying",
                 provider, filename or "DOCUMENT",
             )
+        if asked_again:
+            return None, {}, "", tried
+        exclude = [name for name, _, _ in tried]
 
 
 def _repair_first(tried: list[tuple[str, str, dict]]) -> tuple[dict, dict, str]:
@@ -140,9 +152,9 @@ def extract_payable_from_text(
                 grounded_payable["__reconciliation__"] = reconciliation_audit
             review_reasons = []
             if json_repaired:
+                n = len({name for name, _, _ in providers_tried})
                 review_reasons.append(
-                    f"llm_response_truncated: repaired JSON after {len(providers_tried)} "
-                    f"provider{'s' if len(providers_tried) != 1 else ''}"
+                    f"llm_response_truncated: repaired JSON after {n} provider{'s' if n != 1 else ''}"
                 )
             if second_pass:
                 steps = sorted({r["step"] for r in second_pass})

@@ -44,8 +44,69 @@ def _get_ocr():
                 "pip install -r requirements-full.txt"
             ) from e
         _ocr_instance = easyocr.Reader(["en"], gpu=False, verbose=False)
+        _limit_detector_memory(_ocr_instance.detector)
         _ocr_type = "easyocr"
     return _ocr_instance, _ocr_type
+
+
+# ---------------------------------------------------------------------------
+# Detector memory
+# EasyOCR's text detector (CRAFT) needs several GB for a 300 DPI page, nearly all of it in the
+# few layers that work at full and half resolution. Those layers only look at nearby pixels, so
+# they are run in overlapping strips: the output is the same and the peak is a fraction.
+# ---------------------------------------------------------------------------
+STRIP_ROWS = 256  # input rows per strip; must be even (the first block halves the resolution)
+
+
+def _in_strips(fn, inputs: list, rows: int, pad: int, shrink: int = 1):
+    """fn(*inputs) computed in horizontal strips of tensors that share a height. `pad` rows of
+    context must cover fn's reach; `shrink` is how much fn reduces the height. rows and pad
+    must be multiples of shrink."""
+    height, whole = inputs[0].shape[2], None
+    for top in range(0, height, rows):
+        first, last = max(0, top - pad), min(height, top + rows + pad)
+        out = fn(*(x[:, :, first:last] for x in inputs))
+        if whole is None:
+            whole = out.new_empty((out.shape[0], out.shape[1], height // shrink, out.shape[3]))
+        start, at = (top - first) // shrink, top // shrink
+        keep = min(rows // shrink, whole.shape[2] - at)
+        whole[:, :, at:at + keep] = out[:, :, start:start + keep]
+    return whole
+
+
+def _limit_detector_memory(net) -> None:
+    """Replace the forward pass of EasyOCR 1.7.2's CRAFT network with an equivalent one that uses strips."""
+    import torch
+    import torch.nn.functional as F
+
+    def upsample(y, like):
+        return F.interpolate(y, size=like.shape[2:], mode="bilinear", align_corners=False)
+
+    def forward(x):
+        base = net.basenet
+        # Reach of slice1: two 3x3 convolutions, a 2x2 pool, two more 3x3 convolutions (6 rows).
+        half = _in_strips(base.slice1, [x], rows=STRIP_ROWS, pad=8, shrink=2)
+        # Reach of slice2: a pool and two 3x3 convolutions (4 rows). It starts with an in-place ReLU,
+        # so `half` is rectified too, as in the original network.
+        quarter = _in_strips(base.slice2, [half], rows=STRIP_ROWS // 2, pad=8, shrink=2)
+        # Reach of slice3: a 3x3 convolution, a pool and two 3x3 convolutions (6 rows).
+        eighth = _in_strips(base.slice3, [quarter], rows=STRIP_ROWS // 2, pad=8, shrink=2)
+        sixteenth = base.slice4(eighth)
+        y = net.upconv1(torch.cat([base.slice5(sixteenth), sixteenth], dim=1))
+        # Reach of upconv2 and upconv3: one 3x3 convolution each (1 row).
+        y = _in_strips(lambda up, skip: net.upconv2(torch.cat([up, skip], dim=1)),
+                       [upsample(y, eighth), eighth], rows=STRIP_ROWS // 8, pad=4)
+        del sixteenth, eighth
+        y = _in_strips(lambda up, skip: net.upconv3(torch.cat([up, skip], dim=1)),
+                       [upsample(y, quarter), quarter], rows=STRIP_ROWS // 4, pad=4)
+        del quarter
+        y = upsample(y, half)
+        # Reach of the last block: four 3x3 convolutions (4 rows).
+        y = _in_strips(lambda up, skip: net.conv_cls(net.upconv4(torch.cat([up, skip], dim=1))),
+                       [y, half], rows=STRIP_ROWS // 2, pad=8)
+        return y.permute(0, 2, 3, 1), None  # EasyOCR ignores the second value
+
+    net.forward = forward
 
 
 # ---------------------------------------------------------------------------
